@@ -52,13 +52,14 @@ main{width:min(100%,860px);margin:auto;padding:20px 16px 130px;display:grid;gap:
 .rank li{display:flex;gap:12px;align-items:center;background:var(--deep);border-radius:14px;padding:10px 16px;font-size:19px;font-weight:700}
 .rank li span{flex:1;overflow-wrap:anywhere}.rank li:first-child{background:var(--gold);color:var(--ink);font-size:24px}.rank .me{outline:3px solid var(--paper)}.rank small{font-weight:700}
 .judge{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer}.judge span{flex:1;overflow-wrap:anywhere}
+.info{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 18px;display:grid;gap:4px;font-size:18px}.info b{color:var(--fir);font-size:16px}
 .qr{background:#fff;border-radius:18px;padding:12px;width:min(68vw,270px)}.qr svg{display:block;width:100%;height:auto}
 .code{font-size:44px;letter-spacing:.12em}
 details.paper{padding:0;gap:0}summary{padding:14px 18px;font-weight:900;cursor:pointer;overflow-wrap:anywhere}details>div{padding:0 18px 18px;display:grid;gap:12px}
 label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .paper button:not(.go){background:#f1dfd0;color:var(--ink)}
 .opt b.n{font-size:24px}
-@media(min-width:900px){.tv main{width:min(100%,1180px);padding-block:36px}.tv h2{font-size:58px}.tv h1{font-size:72px}.tv .top{font-size:24px}.tv .opt{min-height:112px;font-size:34px}.tv .opt svg{width:52px;height:52px}.tv .opt b.n{font-size:40px}.tv .time{zoom:1.5}.tv .chip{font-size:24px}.tv .av{width:58px;height:58px;font-size:28px}.tv .av.xl{width:260px;height:260px;font-size:110px}.tv .rank li{font-size:28px}}
+.fit{overflow:hidden}.fit main{width:1180px;margin:0;padding:36px 16px;transform-origin:0 0;position:absolute;left:0;top:0}.fit h2{font-size:58px}.fit h1{font-size:72px}.fit .top{font-size:24px}.fit .opt{min-height:112px;font-size:34px}.fit .opt svg{width:52px;height:52px}.fit .opt b.n{font-size:40px}.fit .time{zoom:1.5}.fit .chip{font-size:24px}.fit .info{font-size:30px;padding:24px 28px;line-height:1.35}.fit .info b{font-size:24px}.fit .av{width:58px;height:58px;font-size:28px}.fit .av.xl{width:260px;height:260px;font-size:110px}.fit .rank li{font-size:28px}.fit .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.fit .qr{width:380px}.fit .link,.fit p{font-size:24px}.fit .code{font-size:84px;line-height:1}.fit .opts:has(.opt:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr))}.fit .opt:nth-child(n):is(.opts:has(.opt:nth-child(7)) *){min-height:92px;font-size:27px}.fit .lob{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;gap:44px!important}.fit .lob .chips{justify-content:flex-start!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main id="app"></main>
 <script src="firebase-config.js"></script>
@@ -2374,6 +2375,7 @@ var qrcode = function() {
 const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const app=document.getElementById('app'),$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fr=s=>esc(String(s??'').replace(/([«]) /g,'$1\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1'));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const rnd=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join('');
 const ICON=['<path d="M20 3l5 12 13 1-10 8 3 13-11-7-11 7 3-13L2 16l13-1z"/>','<path d="M17 3h6v5h-6z"/><circle cx="20" cy="23" r="15"/>','<path d="M20 2l9 12h-5l8 10h-6l9 10H5l9-10H8l8-10h-5zM17 34h6v5h-6z"/>','<path d="M3 13h15v7H3zM22 13h15v7H22zM5 23h13v14H5zM22 23h13v14H22zM20 12C8 10 9 1 14 3c4 1 6 9 6 9s2-8 6-9c5-2 6 7-6 9z"/>'].map(p=>`<svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">${p}</svg>`);
@@ -2416,9 +2418,15 @@ const timer=()=>`<div class="time" id="time"><div class="candle"><i class="flame
 let lastS=-1;const drawTime=(left,dur,snd)=>{const e=$('#time');if(!e)return;const s=Math.max(0,Math.ceil(left/1000));e.style.setProperty('--p',Math.max(0,Math.min(1,left/dur/1000)));e.lastElementChild.textContent=s;if(s!==lastS){if(snd&&s<=5)beep(s?620:300,s?.12:.6);lastS=s}};
 const head=(s,t='')=>`<div class="top"><span>${s.i>=0?`Question ${s.i+1} sur ${s.n}`:esc(s.title)}</span><span>${t}</span></div>`;
 const rank=(pl,me)=>{let pos=0;return `<ol class="rank">${pl.map((p,k)=>{if(!k||p.s!==pl[k-1].s)pos=k+1;return `<li class="${p.id===me?'me':''}"><b>${pos}</b>${av(p.id,p.n,'m')}<span>${esc(p.n)}</span>${p.g?`<small>+${+p.g}</small>`:''}<b>${+p.s}</b></li>`}).join('')}</ol>`};
-const result=s=>`<h2>${esc(s.q)}</h2>${O(s.k)?`<div class="opts">${s.o.map((o,k)=>`<div class="opt o${k} ${s.c>=0&&s.c!==k?'no':''}">${ICON[k]}<span>${esc(o)}</span><b class="n">${+s.cnt[k]||0}</b></div>`).join('')}</div>`:s.good?`<p class="big" style="font-size:34px;color:var(--gold)">${esc(s.good)}</p>`:''}${s.txt.length?`<div class="chips">${s.txt.map(a=>`<span class="chip ${a.ok?'ok':''}">${av(a.id,a.n)}<span>${esc(a.t)} · ${esc(a.n)}${a.dup?' (en double)':''}</span></span>`).join('')}</div>`:''}`;
+const result=s=>`<h2>${fr(s.q)}</h2>${O(s.k)?`<div class="opts">${s.o.map((o,k)=>`<div class="opt o${k} ${s.c>=0&&s.c!==k?'no':''}">${ICON[k]}<span>${esc(o)}</span><b class="n">${+s.cnt[k]||0}</b></div>`).join('')}</div>`:s.good?`<p class="big" style="font-size:34px;color:var(--gold)">${esc(s.good)}</p>`:''}${s.txt.length?`<div class="chips">${s.txt.map(a=>`<span class="chip ${a.ok?'ok':''}">${av(a.id,a.n)}<span>${esc(a.t)} · ${esc(a.n)}${a.dup?' (en double)':''}</span></span>`).join('')}</div>`:''}${s.info?`<aside class="info"><b>Le saviez-vous ?</b><p>${fr(s.info)}</p></aside>`:''}`;
 // ================= JOUEUR / TÉLÉ
-function player(room,tv){if(tv)document.body.classList.add('tv');
+function player(room,tv){if(tv){document.body.classList.add('tv');awake();
+  // La vue télé est dessinée à taille fixe puis agrandie ou réduite pour tenir entière à l'écran (télé, ordinateur, téléphone couché).
+  const fit=()=>{const w=innerWidth,h=innerHeight,on=w>h;document.body.classList.toggle('fit',on);if(!on){app.style.transform='';return}
+   app.style.transform='none';const z=Math.min(w/1180,h/app.offsetHeight);app.style.transform=`translate(${(w-1180*z)/2}px,${Math.max(0,(h-app.offsetHeight*z)/2)}px) scale(${z})`};
+  new MutationObserver(fit).observe(app,{childList:true});addEventListener('resize',fit);document.fonts?.ready.then(fit);
+  addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})})}
+ 
  const id=load('qz-id')||rnd(10);store('qz-id',id);let name=load('qz-name',''),pic=load('qz-pic',''),s=null,seen=0,dl=0,dk='',mine=null,key='',draft='';
  mine=load('qz-mine-'+room,null);
  if(pic)pics[id]=pic;const sendPic=()=>{if(!tv&&name)clients.forEach(c=>c.connected&&c.pic?.(id,pic))};onUp=sendPic;onPic=()=>draw();const topic=T(room)+'/p/'+id,push=()=>{if(!tv&&name)send(topic,{id,n:name,...(mine&&s&&mine.r===s.r?{r:mine.r,m:mine.m,a:mine.a,late:mine.late}:{})})};
@@ -2445,11 +2453,11 @@ function player(room,tv){if(tv)document.body.classList.add('tv');
   if(k===key)return;key=k;const old=$('#own')?.value;let h;
   if(!tv&&!name)h=`${SCENE}<form id="jf" class="paper"><h2>Ton prénom ?</h2><input id="nm" maxlength="18" autocomplete="given-name" value="${esc(load('qz-name',''))}" placeholder="Mamie, Léo, tonton…" required><div class="pick"><canvas id="cv" width="160" height="160" role="img" aria-label="Aperçu de ta photo"></canvas><div class="grow" style="display:grid;gap:8px"><div class="row"><input type="file" id="ph" accept="image/*"><label class="b" for="ph">${pic?'Changer la photo':'Ajouter une photo'}</label><button type="button" id="nop" ${pic?'':'hidden'}>Enlever</button></div><label class="f" id="zl" hidden>Zoom (glisse la photo pour la cadrer)<input type="range" id="zo" min="1" max="4" step="0.02" value="1"></label><p class="small" id="pm" role="status">${pic?'':'Facultatif'}</p></div></div><button class="go">Rejoindre le quiz</button></form>`;
   else if(wait)h=`${SCENE}<div class="c"><h2>${online()?'On attend l’animateur':'Connexion…'}</h2><p>${tv?'':`Tu es prêt, ${esc(name)}. `}Garde cette page ouverte.</p>${tv?'':'<button class="link" data-re>Changer de prénom ou de photo</button>'}</div>`;
-  else if(s.ph==='lobby')h=tv?`<div class="c" style="display:grid;gap:16px"><h1>${esc(s.title)}</h1>${qr(room)}<p class="big code">${esc(room)}</p><p>Scannez pour jouer</p><div class="chips" style="justify-content:center">${s.pl.map(p=>`<span class="chip">${av(p.id,p.n)}${esc(p.n)}</span>`).join('')}</div></div>`:`<div class="c" style="display:grid;gap:16px"><h1>${esc(s.title)}</h1>${av(id,name,'xl')}<p>${esc(name)}, tu es dans la partie. Ça commence bientôt !</p><button class="link" data-re>Changer de prénom ou de photo</button></div>`;
+  else if(s.ph==='lobby')h=tv?`<div class="c lob" style="display:grid;gap:16px">${qr(room)}<div style="display:grid;gap:18px"><h1>${esc(s.title)}</h1><p>Scannez pour jouer, ou entrez le code</p><p class="big code">${esc(room)}</p><div class="chips" style="justify-content:center">${s.pl.map(p=>`<span class="chip">${av(p.id,p.n)}${esc(p.n)}</span>`).join('')}</div></div></div>`:`<div class="c" style="display:grid;gap:16px"><h1>${esc(s.title)}</h1>${av(id,name,'xl')}<p>${esc(name)}, tu es dans la partie. Ça commence bientôt !</p><button class="link" data-re>Changer de prénom ou de photo</button></div>`;
   else if(s.ph==='pick')h=`${head(s)}<h1>Quel thème ?</h1>${s.who?`<p class="big" style="font-size:26px;color:var(--gold)">${av(s.wid,s.who,'m')} ${esc(s.who)}, à toi de choisir !</p>`:'<p>Dites votre préférence à l’animateur.</p>'}<div class="opts">${s.cats.map((c,j)=>`<div class="opt ${cc(j)}">${ICON[j%4]}<span>${esc(c)}</span></div>`).join('')}</div>`;
-  else if(s.ph==='read')h=`${head(s)}<p>${esc(s.cat)}</p><h2>${esc(s.q)}</h2><p>Écoutez bien, le chrono va partir…</p>`;
-  else if(s.ph==='q'){h=`${head(s,tv?`Réponses reçues : ${Object.keys(s.done).length}`:'')}<div class="ask"><h2>${esc(s.q)}</h2>${timer()}</div>${O(s.k)?`<div class="opts">${s.o.map((o,j)=>`<button class="opt o${j} ${m?(m.a.o===j?'sel':'no'):''}" data-o="${j}" ${tv?'disabled style="opacity:1"':''}>${ICON[j]}<span>${esc(o)}</span></button>`).join('')}</div>`:''}${s.k!=='mc'&&!tv?`<form id="of" class="paper"><label class="f" for="own">${{mix:'Ou écris ta réponse',num:'Ton chiffre : le plus proche marque le plus',uniq:'Une réponse que personne d’autre n’aura'}[s.k]||'Écris ta réponse'}</label><input id="own" ${s.k==='num'?'inputmode="numeric"':''} maxlength="80" autocomplete="off" enterkeyhint="send"><button class="go">Envoyer</button></form>`:''}<p class="c" aria-live="polite">${m?(s.done[id]===m.m?`Réponse enregistrée${m.a.t?` : « ${esc(m.a.t)} »`:''}. Tu peux encore changer.`:'Envoi…'):''}</p>`}
-  else if(s.ph==='closed')h=`${head(s)}<h2>${esc(s.q)}</h2><p>${tv||m?'Temps écoulé ! Suspense…':'Temps écoulé, tu n’as pas répondu à celle-ci.'}</p>`;
+  else if(s.ph==='read')h=`${head(s)}<p>${esc(s.cat)}</p><h2>${fr(s.q)}</h2><p>Écoutez bien, le chrono va partir…</p>`;
+  else if(s.ph==='q'){h=`${head(s,tv?`Réponses reçues : ${Object.keys(s.done).length}`:'')}<div class="ask"><h2>${fr(s.q)}</h2>${timer()}</div>${O(s.k)?`<div class="opts">${s.o.map((o,j)=>`<button class="opt o${j} ${m?(m.a.o===j?'sel':'no'):''}" data-o="${j}" ${tv?'disabled style="opacity:1"':''}>${ICON[j]}<span>${esc(o)}</span></button>`).join('')}</div>`:''}${s.k!=='mc'&&!tv?`<form id="of" class="paper"><label class="f" for="own">${{mix:'Ou écris ta réponse',num:'Ton chiffre : le plus proche marque le plus',uniq:'Une réponse que personne d’autre n’aura'}[s.k]||'Écris ta réponse'}</label><input id="own" ${s.k==='num'?'inputmode="numeric"':''} maxlength="80" autocomplete="off" enterkeyhint="send"><button class="go">Envoyer</button></form>`:''}<p class="c" aria-live="polite">${m?(s.done[id]===m.m?`Réponse enregistrée${m.a.t?` : « ${esc(m.a.t)} »`:''}. Tu peux encore changer.`:'Envoi…'):''}</p>`}
+  else if(s.ph==='closed')h=`${head(s)}<h2>${fr(s.q)}</h2><p>${tv||m?'Temps écoulé ! Suspense…':'Temps écoulé, tu n’as pas répondu à celle-ci.'}</p>`;
   else if(s.ph==='reveal'){const p=s.pl.find(p=>p.id===id);h=`${head(s,p?`${p.s} pts`:'')}${tv||s.poll?'':`<h1 style="color:var(--gold)">${p?.g?`${s.k==='num'&&p.g<1000?'Presque':'Bravo'} ! +${p.g}`:m?'Raté !':'Pas de réponse'}</h1>`}${result(s)}`}
   else h=`${s.ph==='end'&&s.pl[0]?av(s.pl[0].id,s.pl[0].n,'xl'):''}<h1 ${s.ph==='end'?'class="c"':''}>${s.ph==='end'?`${esc(s.pl[0]?.n||'')} gagne le quiz !`:'Classement'}</h1>${rank(s.pl,id)}`;
   app.innerHTML=h;if(k==='join')crop();const own=$('#own');if(own){own.value=m?.a.t??old??'';}lastS=-1;tick()
@@ -2964,6 +2972,268 @@ uniq('Citez une partie du visage que les autres joueurs ne diront pas'),
 txt('Qui ferait le meilleur médecin de la famille ?','')
 ].map(q=>({...q,cat:'Corps humain et médecine'}));
 DEF.push(...DEF4);
+// Anecdotes affichées avec la réponse, retrouvées par le texte de la question.
+const INFO={"Entre quelles années est sorti « Titanic » ?":"Il est resté le film le plus rentable du monde pendant douze ans, jusqu’à « Avatar »… du même réalisateur.",
+"En quelle année est sorti le premier « Avatar » ?":"La langue des Na’vi a été inventée par un vrai linguiste, Paul Frommer.",
+"En quelle année est sorti le premier film « Harry Potter » ?":"J. K. Rowling tenait à des acteurs britanniques pour presque tous les rôles.",
+"En quelle année est sorti « Bienvenue chez les Ch’tis » ?":"Après le film, les touristes ont afflué à Bergues, la petite ville du Nord où il a été tourné.",
+"Qui joue aux côtés d’Omar Sy dans « Intouchables » ?":"Le film s’inspire d’une histoire vraie, celle de Philippe Pozzo di Borgo et d’Abdel Sellou.",
+"Qui joue Jack Sparrow dans « Pirates des Caraïbes » ?":"Johnny Depp s’est inspiré de Keith Richards, le guitariste des Rolling Stones, qui a ensuite joué… son père.",
+"Qui joue Ken dans le film « Barbie » ?":"Barbie a un nom complet : Barbara Millicent Roberts.",
+"Qui a réalisé « Inception » ?":"Le couloir d’hôtel qui tourne n’est pas un trucage numérique : un vrai décor rotatif a été construit.",
+"Qui joue Jack dans « Titanic » ?":"Les mains que l’on voit dessiner Rose sont celles du réalisateur, James Cameron.",
+"Qui a réalisé « Titanic » et « Avatar » ?":"James Cameron a plongé plus de 30 fois jusqu’à l’épave du Titanic.",
+"Sur quelle lune se passe « Avatar » ?":"Dans la mythologie grecque, Pandore est celle qui ouvre la boîte contenant tous les maux.",
+"Dans quelle maison est Harry Potter à Poudlard ?":"Le Choixpeau a hésité : il voulait envoyer Harry à Serpentard.",
+"Comment s’appelle la chouette de Harry Potter ?":"Hedwige est une femelle, mais elle a surtout été jouée par des chouettes mâles, au plumage plus blanc.",
+"Combien y a-t-il de films dans la saga « Harry Potter » ?":"Il n’y a que sept livres : le dernier a été coupé en deux films.",
+"Dans quel pays a été tournée la trilogie « Le Seigneur des anneaux » ?":"Les trois films ont été tournés en grande partie à la suite, pendant plus d’un an.",
+"Comment Gollum appelle-t-il l’anneau ?":"Gollum est joué par Andy Serkis, dont les mouvements et les expressions ont été captés par ordinateur.",
+"Qui est le père de Luke Skywalker ?":"La célèbre phrase est souvent mal citée : Vador dit « Non, je suis ton père », et pas « Luke, je suis ton père ».",
+"Quel est le vrai nom de Spider-Man ?":"Spider-Man est né en 1962, imaginé par Stan Lee et Steve Ditko.",
+"De quel pays imaginaire Black Panther est-il le roi ?":"« Black Panther » est le premier film de super-héros nommé à l’Oscar du meilleur film.",
+"Qui joue Iron Man dans « Avengers » ?":"C’est « Iron Man », en 2008, qui a lancé tout l’univers Marvel au cinéma.",
+"Qui joue l’héroïne de « La La Land » ?":"Aux Oscars, « La La Land » a été annoncé meilleur film par erreur : le vrai gagnant était « Moonlight ».",
+"Qui joue Maximus dans « Gladiator » ?":"Russell Crowe a reçu l’Oscar du meilleur acteur pour ce rôle.",
+"Quel acteur français a gagné l’Oscar pour « The Artist » ?":"Jean Dujardin est le premier Français à avoir reçu l’Oscar du meilleur acteur.",
+"Qui joue Amélie Poulain ?":"Le café où travaille Amélie existe vraiment : c’est le Café des Deux Moulins, à Montmartre.",
+"Qui joue Édith Piaf dans « La Môme » ?":"Marion Cotillard est la première à avoir gagné l’Oscar de la meilleure actrice pour un rôle en français.",
+"Qui joue Wolverine dans les films « X-Men » ?":"« Wolverine » n’a rien à voir avec le loup : c’est le nom anglais du glouton, un petit carnivore très costaud.",
+"Qui joue le rôle principal de « Joker », sorti en 2019 ?":"Deux acteurs ont reçu un Oscar pour ce personnage : Heath Ledger, puis Joaquin Phoenix.",
+"Qui joue Oppenheimer dans le film du même nom ?":"Le film a remporté sept Oscars, dont celui du meilleur film.",
+"En quelle année est sorti « Astérix et Obélix : Mission Cléopâtre » ?":"Le film a attiré plus de 14 millions de spectateurs en France.",
+"En quelle année est sorti le premier « Spider-Man » avec Tobey Maguire ?":"C’est le premier film à avoir dépassé 100 millions de dollars en un seul week-end aux États-Unis.",
+"En quelle année est sorti « Avengers: Endgame » ?":"Le film dure trois heures et une minute.",
+"Quel film français a fait le plus d’entrées au cinéma en France ?":"Le record français précédent, celui de « La Grande Vadrouille », tenait depuis plus de quarante ans.",
+"Quel est le tout premier long métrage d’animation de Disney ?":"Walt Disney a reçu pour ce film un Oscar d’honneur accompagné de sept mini-statuettes.",
+"En quelle année « Blanche-Neige et les Sept Nains » a-t-il été présenté pour la première fois aux États-Unis ?":"Avant sa sortie, Hollywood surnommait le projet « la folie de Disney » : personne n’y croyait.",
+"Lequel de ces films d’animation Disney a rapporté le plus d’argent au cinéma dans le monde ?":"Il a dépassé « Vice-versa 2 » début 2026. Mais le film d’animation numéro 1 au monde est chinois : « Ne Zha 2 ».",
+"Quel est le premier long métrage de Pixar ?":"C’est aussi le tout premier long métrage entièrement réalisé en images de synthèse.",
+"Comment s’appelle le père de Simba dans « Le Roi lion » ?":"En anglais, Mufasa a la voix de James Earl Jones… qui est aussi celle de Dark Vador !",
+"Comment s’appelle le phacochère, meilleur ami de Timon ?":"En swahili, « Simba » veut dire lion.",
+"Quel est le numéro d’expérience de Stitch ?":"La voix originale de Stitch est celle de Chris Sanders, l’un des réalisateurs du film.",
+"Dans quel archipel vit Lilo ?":"Lilo est fan d’Elvis Presley, dont on entend plusieurs chansons dans le film.",
+"Comment s’appelle le demi-dieu dans « Vaiana » ?":"Maui est un vrai héros des légendes polynésiennes.",
+"Comment s’appelle le cow-boy de « Toy Story » ?":"En version originale, c’est Tom Hanks qui lui prête sa voix.",
+"Quel nain de Blanche-Neige ne parle jamais ?":"C’est aussi le seul des sept nains à ne pas avoir de barbe.",
+"Comment s’appelle le chandelier de « La Belle et la Bête » ?":"En anglais, Lumière s’appelle aussi Lumière et parle avec un accent français.",
+"Comment s’appelle la sœur d’Elsa dans « La Reine des neiges » ?":"Dites vite « Hans, Kristoff, Anna, Sven » : on entend Hans Christian Andersen, l’auteur du conte d’origine.",
+"Quel animal est Abu, l’ami d’Aladdin ?":"En version originale, le Génie est joué par Robin Williams, qui a beaucoup improvisé.",
+"Comment s’appelle la sorcière des mers de « La Petite Sirène » ?":"Son apparence est inspirée de Divine, une célèbre drag-queen américaine.",
+"Qui veut un manteau en peau de dalmatiens ?":"En anglais, elle s’appelle Cruella de Vil : « cruel » et « devil », le diable.",
+"Quel surnom Sulli donne-t-il à la petite fille de « Monstres & Cie » ?":"Son vrai prénom serait Mary : il est écrit sur l’un de ses dessins.",
+"Quel est le problème de Dory dans « Le Monde de Nemo » ?":"Dans le film, le requin Bruce porte le surnom du requin mécanique des « Dents de la mer ».",
+"Comment s’appelle la voiture rouge héroïne de « Cars » ?":"Son nom rend hommage à Glenn McQueen, un animateur de Pixar, et non à l’acteur Steve McQueen.",
+"Dans quel pays se passe « Coco » ?":"Le jour des Morts mexicain est inscrit au patrimoine immatériel de l’Unesco.",
+"Comment s’appelle le petit dragon de Mulan ?":"En anglais, Mushu a la voix d’Eddie Murphy ; en français, celle de José Garcia.",
+"Dans « Encanto », de quel oncle ne faut-il pas parler ?":"La chanson « Ne parlons pas de Bruno » a été numéro 1 aux États-Unis.",
+"Qui dessine les costumes des « Indestructibles » ?":"En version originale, Edna a la voix du réalisateur, Brad Bird.",
+"Quel animal est Baloo dans « Le Livre de la jungle » ?":"« Bhalu » veut tout simplement dire ours en hindi.",
+"Comment s’appelle la fée qui accompagne Peter Pan ?":"Dans la pièce de théâtre d’origine, Clochette n’était qu’un petit point de lumière.",
+"Quel est le travail du robot WALL-E ?":"WALL-E est un sigle anglais : « Waste Allocation Load Lifter Earth-Class ».",
+"Quel animal est Judy Hopps, l’héroïne de « Zootopie » ?":"Au Royaume-Uni, le film ne s’appelle pas « Zootopia » mais « Zootropolis ».",
+"En quelle année est sorti « Le Roi lion », le dessin animé ?":"Les chansons sont signées Elton John et Tim Rice.",
+"En quelle année est sorti le premier « Vaiana » ?":"Aux États-Unis, l’héroïne et le film s’appellent « Moana ».",
+"En quelle année est sorti « Le Monde de Nemo » ?":"Il a reçu l’Oscar du meilleur film d’animation.",
+"En quelle année est sorti « Ratatouille » ?":"Les équipes de Pixar sont venues à Paris pour étudier les cuisines de grands restaurants.",
+"En quelle année a ouvert le parc aujourd’hui appelé Disneyland Paris ?":"À l’ouverture, il s’appelait Euro Disney.",
+"De quel type est Pikachu ?":"« Pika » évoque l’étincelle en japonais et « chu » le cri de la souris. Pourtant, sa créatrice s’est inspirée… d’un écureuil !",
+"Quel Pokémon porte le numéro 1 du Pokédex ?":"En français, la plupart des noms de Pokémon sont des jeux de mots : ici, « bulbe » et « bizarre ».",
+"Quelle est l’évolution finale de Salamèche ?":"Malgré ses airs de dragon, Dracaufeu est de type Feu et Vol, pas Dragon.",
+"Combien y a-t-il de Pokémon dans la première génération ?":"Le 151e, Mew, a été ajouté en secret à la toute fin par un programmeur.",
+"Comment s’appelle le dresseur héros du premier dessin animé Pokémon ?":"Au Japon, il s’appelle Satoshi, comme le créateur de Pokémon, Satoshi Tajiri.",
+"Quel Pokémon accompagne Jessie et James de la Team Rocket et sait parler ?":"Miaouss rappelle le maneki-neko, le chat porte-bonheur japonais, avec sa pièce d’or sur le front.",
+"Quel gros Pokémon dort en travers de la route ?":"Ronflex pèse 460 kilos et avale 400 kilos de nourriture par jour.",
+"En quoi Magicarpe évolue-t-il ?":"Clin d’œil à une légende chinoise où une carpe qui remonte une cascade se change en dragon.",
+"Quel Pokémon rose endort tout le monde en chantant dans le dessin animé ?":"Vexé de voir son public s’endormir, il lui gribouille le visage au feutre.",
+"En quelle année sont sortis les tout premiers jeux Pokémon au Japon ?":"Leur créateur, Satoshi Tajiri, collectionnait les insectes quand il était enfant. L’idée vient de là.",
+"Qui est le patron des Minions dans « Moi, moche et méchant » ?":"Les Minions ont la voix d’un des réalisateurs, le Français Pierre Coffin.",
+"Quel est le fruit préféré des Minions ?":"Leur langage est un mélange de français, d’anglais, d’espagnol, d’italien et de mots inventés.",
+"Comment s’appelle la princesse dont Shrek tombe amoureux ?":"Le nom Shrek vient d’un mot yiddish qui évoque la peur.",
+"Dans quel fruit habite Bob l’éponge ?":"Son créateur, Stephen Hillenburg, était professeur de biologie marine.",
+"Quel membre de la famille Simpson joue du saxophone ?":"Matt Groening a donné aux Simpson des prénoms de sa propre famille : Homer, Marge, Lisa et Maggie.",
+"Combien faut-il réunir de boules de cristal dans « Dragon Ball » ?":"Au départ, l’histoire s’inspire d’un grand classique chinois, « La Pérégrination vers l’Ouest ».",
+"Quel animal est enfermé dans le corps de Naruto ?":"Le naruto est aussi une rondelle de poisson avec une spirale rose, servie dans les ramens.",
+"Quel studio a créé « Mon voisin Totoro » ?":"« Ghibli » est le nom italien d’un vent chaud du désert.",
+"Comment s’appelle le petit chien d’Obélix ?":"Son nom a été choisi par les lecteurs du journal « Pilote », lors d’un concours.",
+"Comment s’appelle le chat de Gargamel ?":"Le mot « Schtroumpf » est né à table : Peyo cherchait le mot « salière » et a dit « passe-moi le schtroumpf ».",
+"Dans quelle ville se passe « Miraculous », avec Ladybug et Chat Noir ?":"C’est une série française, créée par Thomas Astruc et diffusée dans le monde entier.",
+"Quel âge a Lady Gaga ?":"Son nom de scène vient de « Radio Ga Ga », une chanson de Queen.",
+"Quel âge a Beyoncé ?":"Son prénom vient du nom de jeune fille de sa mère.",
+"Quel âge a Taylor Swift ?":"Son prénom est un hommage au chanteur James Taylor.",
+"En quelle année est sorti « Gangnam Style » ?":"Gangnam est un quartier chic de Séoul. C’est la première vidéo à avoir atteint un milliard de vues sur YouTube.",
+"En quelle année les Daft Punk ont-ils annoncé leur séparation ?":"Leur nom vient d’une mauvaise critique de leur ancien groupe, traité de « daft punky thrash », du punk idiot.",
+"Qui chante « Rolling in the Deep » ?":"Les albums d’Adele portent l’âge qu’elle avait en les écrivant : 19, 21, 25 et 30.",
+"Qui chante « Djadja » ?":"Avec ce titre, elle a été numéro 1 aux Pays-Bas, une première pour une chanteuse en français depuis Édith Piaf.",
+"Quel chanteur belge a fait danser tout le monde avec « Alors on danse » ?":"« Stromae », c’est « maestro » en verlan.",
+"Qui a chanté « Thriller » ?":"« Thriller » est considéré comme l’album le plus vendu de l’histoire.",
+"De quel groupe Freddie Mercury était-il le chanteur ?":"Freddie Mercury est né à Zanzibar et s’appelait Farrokh Bulsara.",
+"De quel pays vient le groupe ABBA ?":"ABBA, ce sont les initiales des quatre membres : Agnetha, Björn, Benny et Anni-Frid.",
+"De quelle ville viennent les Beatles ?":"Ils détiennent le record de chansons numéro 1 aux États-Unis : vingt.",
+"Qui chante « Shape of You » ?":"Ed Sheeran pensait d’abord donner cette chanson à Rihanna.",
+"Qui chante « Umbrella » ?":"La chanson avait d’abord été proposée à Britney Spears.",
+"Qui chante « Bad Guy » ?":"Elle a enregistré son premier album avec son frère, dans la chambre de celui-ci.",
+"Qui chante « Blinding Lights » ?":"Il manque un « e » à son nom parce qu’un groupe s’appelait déjà The Weekend.",
+"Qui chante « Papaoutai » ?":"Le titre se lit à voix haute : « Papa, où t’es ? »",
+"Qui chante « Waka Waka », la chanson du Mondial 2010 ?":"Le refrain vient de « Zangaléwa », une chanson camerounaise des années 1980.",
+"Quelle chanson Céline Dion a-t-elle chantée sur la tour Eiffel aux Jeux de Paris ?":"Édith Piaf avait écrit cette chanson pour le boxeur Marcel Cerdan.",
+"De quel instrument joue Elton John ?":"Son vrai nom est Reginald Dwight.",
+"Quel âge a Rihanna ?":"Rihanna est son deuxième prénom : le premier est Robyn.",
+"Quel âge a Céline Dion ?":"Elle est la plus jeune d’une famille de quatorze enfants.",
+"Quel âge a Justin Bieber ?":"Il a été repéré grâce aux vidéos que sa mère mettait sur YouTube.",
+"Quel âge a Stromae ?":"Son vrai nom est Paul Van Haver.",
+"Quel métier fait Walter White au début de « Breaking Bad » ?":"Les propriétaires de sa maison en ont eu assez : des fans lançaient des pizzas sur le toit, comme dans la série.",
+"Quel visage portent les masques de « La Casa de Papel » ?":"La série s’essoufflait en Espagne avant de devenir un phénomène mondial grâce à Netflix.",
+"Dans quelle ville se passe « Stranger Things » ?":"Au départ, la série devait s’appeler « Montauk » et se passer au bord de la mer.",
+"De quel pays vient « Squid Game » ?":"Son créateur a essuyé des refus pendant une dizaine d’années avant que la série se fasse.",
+"Qui joue le roi Arthur dans « Kaamelott » ?":"Alexandre Astier a aussi écrit, réalisé, monté la série et composé sa musique.",
+"Quel acteur français joue dans la série « Lupin » ?":"Le héros admire Arsène Lupin, le gentleman cambrioleur inventé par Maurice Leblanc en 1905.",
+"Comment s’appelle le café de « Friends » ?":"C’est un jeu de mots avec Central Park : « to perk » veut dire faire du café.",
+"En quelle année a commencé « Friends » aux États-Unis ?":"À la fin, chacun des six acteurs touchait un million de dollars par épisode.",
+"À quelle famille appartient Mercredi, l’héroïne de la série ?":"La fameuse danse de la série a été imaginée par l’actrice elle-même, Jenna Ortega.",
+"Qui joue Morgane dans « HPI » ?":"La série a été adaptée aux États-Unis sous le titre « High Potential ».",
+"Quel métier font les héros de « Dix pour cent » ?":"Le titre désigne la commission que touche un agent sur les cachets de ses acteurs.",
+"Dans quelle ville se passe « Peaky Blinders » ?":"Les Peaky Blinders ont vraiment existé : c’était un gang de Birmingham à la fin du XIXe siècle.",
+"Qui joue le Dr House ?":"Le personnage est inspiré de Sherlock Holmes. Il habite d’ailleurs au numéro 221B.",
+"En quelle année est sortie la Wii ?":"« Wii » se prononce comme « we », « nous » en anglais : une console à jouer ensemble.",
+"En quelle année est sorti « Pokémon GO » ?":"L’idée est née d’un poisson d’avril de Google Maps en 2014.",
+"Comment s’appelle le héros des jeux « Zelda » ?":"La princesse doit son nom à Zelda Fitzgerald, romancière et épouse de l’auteur de « Gatsby le Magnifique ».",
+"Combien de joueurs s’affrontent dans une partie de Fortnite Battle Royale classique ?":"« Fortnight » veut dire « quinze jours » en anglais.",
+"Dans quelle ville se passe « GTA V » ?":"Los Santos est une parodie de Los Angeles.",
+"En quelle année est sorti « GTA V » ?":"Le jeu a rapporté un milliard de dollars en trois jours.",
+"Lequel de ces jeux s’est le plus vendu dans le monde ?":"Il a été créé par un Suédois, Markus Persson, puis racheté par Microsoft pour 2,5 milliards de dollars.",
+"Quel est le métier de Mario ?":"À ses débuts dans « Donkey Kong », il s’appelait Jumpman et il était charpentier.",
+"Quel animal est Sonic ?":"Des scientifiques ont donné son nom à un vrai gène : « Sonic hedgehog ».",
+"Par quoi Pac-Man est-il poursuivi ?":"Son créateur raconte s’être inspiré d’une pizza à laquelle il manquait une part.",
+"Quel monstre vert de Minecraft explose près des joueurs ?":"Il est né d’une erreur : son créateur voulait faire un cochon et a inversé la hauteur et la longueur.",
+"Quelle marque fabrique la PlayStation ?":"La PlayStation est née d’un projet commun avec Nintendo… que Nintendo a abandonné.",
+"Comment s’appelle l’héroïne de « Tomb Raider » ?":"Pendant la création du jeu, elle s’appelait Laura Cruz.",
+"À qui doit-on rembourser sa maison dans « Animal Crossing » ?":"Tom Nook est un tanuki, un animal japonais qui ressemble à un raton laveur.",
+"Comment s’appelle la langue parlée par les Sims ?":"Des stars comme Katy Perry ont réenregistré leurs chansons en simlish.",
+"Dans quel pays Tetris a-t-il été inventé ?":"Il a été créé à Moscou en 1984 par Alekseï Pajitnov. Son nom mélange « tetra », quatre en grec, et « tennis ».",
+"De quel pays vient Ubisoft, créateur d’« Assassin’s Creed » ?":"L’entreprise a été fondée en 1986 par cinq frères bretons, les Guillemot.",
+"Dans « Among Us », comment appelle-t-on le traître ?":"Sorti en 2018 dans l’indifférence, le jeu a explosé deux ans plus tard, pendant les confinements.",
+"En quelle année a eu lieu le coup de tête de Zidane en finale de Coupe du monde ?":"C’était le tout dernier match de sa carrière.",
+"Quel pays a gagné la Coupe du monde de football 2022 ?":"Kylian Mbappé a marqué trois buts dans cette finale, perdue aux tirs au but.",
+"Combien de fois Rafael Nadal a-t-il gagné Roland-Garros ?":"Il a sa propre statue à l’entrée de Roland-Garros.",
+"Combien de médailles d’or Léon Marchand a-t-il gagnées aux Jeux de Paris 2024 ?":"Il en a gagné deux le même soir, à moins de deux heures d’intervalle.",
+"Quel âge a Kylian Mbappé ?":"Il a été champion du monde à 19 ans.",
+"Quel pays a gagné la Coupe du monde de football 2026 ?":"C’était la première Coupe du monde à 48 équipes. L’Espagne a battu l’Argentine 1-0 en prolongation.",
+"Quel Français a gagné le Ballon d’Or 2025 ?":"Il est le sixième Français à gagner le trophée, après Kopa, Platini, Papin, Zidane et Benzema.",
+"Qui a gagné le Ballon d’Or 2026 ?":"Il est le premier Anglais à le gagner depuis Michael Owen, en 2001.",
+"Quel pays a gagné le plus de Coupes du monde de football masculines ?":"Le Brésil en a gagné cinq. C’est aussi le seul pays à avoir participé à toutes les éditions.",
+"Quel était le score de la finale France-Brésil en 1998 ?":"Zidane a marqué deux buts, tous les deux de la tête. Emmanuel Petit a ajouté le troisième.",
+"Quel est le record du monde du 100 mètres d’Usain Bolt ?":"Il l’a établi à Berlin en 2009.",
+"Comment s’appelaient les mascottes des Jeux de Paris 2024 ?":"Ce sont des bonnets phrygiens, comme celui que porte Marianne.",
+"Quel maillot porte le meilleur grimpeur du Tour de France ?":"Les pois rouges viennent d’un sponsor des années 1970, le chocolat Poulain.",
+"Sur quelle surface joue-t-on à Wimbledon ?":"Les joueurs sont obligés de s’habiller en blanc.",
+"Combien y a-t-il d’anneaux olympiques ?":"Pierre de Coubertin les a dessinés en 1913. Ils représentent les cinq continents.",
+"Quel âge a Cristiano Ronaldo ?":"Il doit son deuxième prénom, Ronaldo, au président américain Ronald Reagan.",
+"Avant 2024, en quelle année Paris avait-elle accueilli les Jeux d’été pour la dernière fois ?":"Paris les avait aussi accueillis en 1900 : ce sont les premiers Jeux où des femmes ont participé.",
+"En quelle année Apple a-t-il sorti le premier iPhone ?":"Au lancement, il n’y avait pas d’App Store : il est arrivé un an plus tard.",
+"En quelle année YouTube a-t-il été créé ?":"La première vidéo, « Me at the zoo », dure 19 secondes et montre un des fondateurs devant des éléphants.",
+"En quelle année Facebook a-t-il été créé ?":"Au début, le site était réservé aux étudiants de Harvard.",
+"En quelle année les pièces et billets en euros sont-ils arrivés dans nos poches ?":"Les ponts dessinés sur les billets n’existaient pas : ils ont été inventés pour ne vexer aucun pays.",
+"Comment s’appelait le réseau social X avant 2023 ?":"L’oiseau bleu du logo avait un petit nom : Larry.",
+"Que représente le logo de Snapchat ?":"Ce fantôme a été surnommé « Ghostface Chillah » par ses créateurs.",
+"Quelle est la vidéo la plus vue sur YouTube ?":"Elle dépasse 16 milliards de vues : c’est plus de deux fois la population mondiale !",
+"Qui a créé Facebook ?":"Le site est bleu parce que Mark Zuckerberg est daltonien : c’est la couleur qu’il voit le mieux.",
+"Qui a fondé Amazon ?":"À ses débuts, Amazon ne vendait que des livres.",
+"De quel pays vient l’entreprise qui a créé TikTok ?":"En Chine, l’application porte un autre nom : Douyin.",
+"À qui appartient Android ?":"Pendant des années, les versions d’Android ont porté des noms de desserts : Donut, Nougat, Oreo…",
+"De quelle couleur est le logo de Spotify ?":"Spotify est une entreprise suédoise.",
+"Comment s’appelle le signe @ ?":"En italien, on l’appelle « chiocciola », l’escargot.",
+"En quelle année ChatGPT a-t-il été lancé ?":"Il a atteint un million d’utilisateurs en cinq jours.",
+"En quelle année Instagram a-t-il été lancé ?":"Avant de devenir Instagram, l’appli s’appelait Burbn.",
+"En quelle année Netflix est-il arrivé en France ?":"À ses débuts aux États-Unis, Netflix envoyait des DVD par la poste.",
+"Quelle est la plus grande planète du système solaire ?":"On pourrait y ranger environ 1 300 Terres.",
+"Quelle est la capitale de l’Australie ?":"Sydney et Melbourne se disputaient le titre : on a construit une nouvelle ville entre les deux.",
+"Quelle est la capitale du Canada ?":"Elle a été choisie par la reine Victoria.",
+"Qui a peint la Joconde ?":"Volée au Louvre en 1911, elle a été retrouvée deux ans plus tard en Italie.",
+"Quel est le plus grand océan ?":"Il est plus vaste que toutes les terres émergées réunies.",
+"Quel est l’animal terrestre le plus rapide ?":"Il dépasse les 100 km/h, mais ne sait pas rugir : il ronronne et pousse de petits cris.",
+"Quel est le plus petit pays du monde ?":"Il mesure moins d’un demi-kilomètre carré, en plein cœur de Rome.",
+"Quelle langue parle-t-on au Brésil ?":"En 1494, l’Espagne et le Portugal se sont partagé le Nouveau Monde par un traité, celui de Tordesillas.",
+"Avec quel lait fait-on le roquefort ?":"En 1925, c’est le premier fromage à avoir obtenu une appellation d’origine.",
+"Quel est l’ingrédient principal du guacamole ?":"Le mot vient des Aztèques et veut dire à peu près « sauce à l’avocat ».",
+"Combien d’os compte le squelette d’un adulte ?":"À la naissance, on en a près de 300 : certains se soudent en grandissant.",
+"Quelle est la monnaie du Japon ?":"« Yen » veut dire « rond ».",
+"En quelle année la tour Eiffel a-t-elle été inaugurée ?":"Elle devait être démontée au bout de vingt ans. Son utilité pour la radio l’a sauvée.",
+"En quelle année l’homme a-t-il marché sur la Lune pour la première fois ?":"Pendant qu’Armstrong et Aldrin marchaient, Michael Collins les attendait seul en orbite.",
+"En quelle année le mur de Berlin est-il tombé ?":"Il a coupé la ville en deux pendant 28 ans.",
+"Combien de rennes tirent le traîneau du Père Noël, Rodolphe compris ?":"Les huit premiers viennent d’un poème de 1823. Rodolphe, le neuvième, n’est arrivé qu’en 1939.",
+"Quel personnage vert et grincheux veut voler Noël ?":"Le Grinch a été créé en 1957 par l’auteur américain Dr. Seuss.",
+"Dans « Maman, j’ai raté l’avion ! », où la famille part-elle sans Kevin ?":"Le vieux film de gangsters que regarde Kevin n’existe pas : il a été tourné exprès.",
+"Quelle ville se surnomme « Capitale de Noël » ?":"Son marché de Noël, créé en 1570, est le plus ancien de France. La ville a lancé le nom « Capitale de Noël » en 1992 pour le faire rayonner.",
+"Comment s’appelle le renne au nez rouge ?":"Il a été inventé en 1939 pour un petit livre offert aux clients d’un grand magasin américain.",
+"Quelle troupe a créé « Le Père Noël est une ordure » ?":"C’était d’abord une pièce de théâtre, en 1979, avant le film de 1982.",
+"Qui chante « All I Want for Christmas Is You » ?":"Sortie en 1994, la chanson n’a été numéro 1 aux États-Unis que 25 ans plus tard, en 2019.",
+"Sous quelle plante s’embrasse-t-on à la fin de l’année ?":"Les druides gaulois considéraient déjà le gui comme une plante sacrée.",
+"Dans quel pays se trouve Rovaniemi, le village du Père Noël ?":"La ville est tout près du cercle polaire arctique.",
+"Gaspard, Melchior et… qui est le troisième roi mage ?":"La Bible ne donne ni leurs noms, ni leur nombre : la tradition les a ajoutés plus tard.",
+"Qui a composé « Casse-Noisette » ?":"Le ballet a été créé en 1892 à Saint-Pétersbourg.",
+"Quel jour fête-t-on la Saint-Nicolas ?":"Saint Nicolas était un évêque de Myre, dans l’actuelle Turquie. Son nom néerlandais, Sinterklaas, a donné Santa Claus.",
+"De quel pays vient le panettone ?":"C’est une spécialité de Milan.",
+"Comment s’appelle le squelette de « L’Étrange Noël de monsieur Jack » ?":"On l’attribue souvent à Tim Burton, qui a eu l’idée, mais le film a été réalisé par Henry Selick.",
+"Qui a écrit « Un chant de Noël », avec l’avare Scrooge ?":"L’avare Scrooge a donné son nom anglais à l’oncle Picsou : Scrooge McDuck.",
+"D’après l’historien belge Pierre Leclercq, dans quelle ville sont nées les frites ?":"Les Belges les revendiquent aussi ! Cet historien est pourtant belge, et il les fait naître sur les trottoirs parisiens.",
+"De quelle ville vient le kipferl, l’ancêtre du croissant ?":"Mais le croissant feuilleté au beurre, lui, est bien une création parisienne.",
+"Dans quel pays a été inventée la pizza hawaïenne, à l’ananas ?":"Elle a été inventée en 1962 par un restaurateur d’origine grecque, Sam Panopoulos.",
+"De quel pays viennent les pastéis de nata ?":"D’après la tradition, les moines utilisaient les blancs d’œufs pour amidonner le linge. Il fallait bien utiliser les jaunes !",
+"De quel pays vient la paella ?":"« Paella » est d’abord le nom de la poêle dans laquelle on la prépare.",
+"De quel pays vient la poutine, frites, fromage et sauce brune ?":"Elle est née dans la campagne québécoise dans les années 1950.",
+"De quel pays vient le goulasch ?":"Son nom vient de « gulyás », le gardien de troupeaux en hongrois.",
+"De quel pays vient le kimchi ?":"La préparation du kimchi en famille est inscrite au patrimoine de l’Unesco.",
+"De quelle ville italienne vient la pizza margherita ?":"D’après la tradition, elle porte le nom de la reine Marguerite, avec les couleurs du drapeau italien : basilic, mozzarella, tomate.",
+"De quelle région vient le kouign-amann ?":"En breton, son nom veut dire « gâteau au beurre ».",
+"Quel fromage met-on dans la tartiflette ?":"Ce n’est pas une vieille recette : elle a surtout été popularisée dans les années 1980 pour vendre du reblochon.",
+"Quel fruit trouve-t-on dans une tarte Tatin ?":"Elle porte le nom des sœurs Tatin, qui tenaient un hôtel à Lamotte-Beuvron, en Sologne.",
+"Quel ingrédient ne met-on pas dans la carbonara italienne traditionnelle ?":"La recette classique : guanciale (joue de porc), œufs, pecorino et poivre.",
+"Le gâteau Paris-Brest rend hommage à quoi ?":"C’est pour cela qu’il est rond : il imite une roue de vélo.",
+"En quelle année a été lancé le Nutella ?":"La recette descend d’une pâte inventée après la guerre, quand le cacao était rare : on y mettait des noisettes.",
+"En quelle année a été créé le Coca-Cola ?":"Son inventeur, John Pemberton, était pharmacien à Atlanta.",
+"D’un point de vue botanique, la tomate est…":"En 1893, la Cour suprême des États-Unis a pourtant décidé que c’était un légume… pour une histoire de taxes !",
+"Quel fruit porte ses graines à l’extérieur ?":"En réalité, les vrais fruits du fraisier sont les petits grains : le reste n’est que leur support.",
+"De quel pays vient le kiwi à l’origine ?":"Ce sont les Néo-Zélandais qui l’ont baptisé kiwi, comme leur oiseau, pour mieux le vendre.",
+"De quel continent vient la pomme de terre ?":"En France, c’est Parmentier qui l’a rendue populaire au XVIIIe siècle.",
+"Avec la sève de quel arbre fait-on un sirop célèbre au Québec ?":"Il faut environ 40 litres de sève pour faire un litre de sirop.",
+"Que mange le panda géant presque toute la journée ?":"Il peut passer plus de dix heures par jour à manger.",
+"De quelles feuilles se nourrit le koala ?":"Il dort jusqu’à vingt heures par jour.",
+"Quelle fleur offre-t-on le 1er mai en France ?":"Attention, le muguet est toxique, et même l’eau de son vase !",
+"Quel pays est célèbre pour ses champs de tulipes ?":"La tulipe est venue de l’Empire ottoman. Au XVIIe siècle, certains bulbes se vendaient à prix d’or.",
+"Quelle fleur suit le soleil quand elle est jeune ?":"Une fois adulte, il s’arrête et reste tourné vers l’est.",
+"Quelle fleur trouve-t-on dans les célèbres tableaux de Monet à Giverny ?":"Monet a peint environ 250 tableaux de nymphéas.",
+"Quelle épice vient du pistil d’un crocus ?":"Il faut environ 150 fleurs pour obtenir un seul gramme de safran.",
+"De quelle plante vient la vanille ?":"C’est Edmond Albius, un esclave de 12 ans à La Réunion, qui a trouvé en 1841 comment féconder la fleur à la main.",
+"Que devient la fleur de pissenlit quand on souffle dessus ?":"Son nom vient de « pisse-en-lit » : la plante est réputée diurétique.",
+"Quelle plante carnivore se referme comme un piège ?":"Pour ne pas se fermer pour rien, elle attend en général que ses poils soient touchés deux fois.",
+"Quelle espèce d’arbre est la plus haute du monde ?":"Le record est détenu par Hyperion, un arbre de Californie de plus de 115 mètres.",
+"Quel légume orange est la star d’Halloween ?":"En Irlande, on creusait d’abord des navets !",
+"Quel est l’os le plus long du corps humain ?":"Il mesure à peu près un quart de notre taille.",
+"Où se trouve le plus petit os du corps humain ?":"C’est l’étrier : il mesure environ 3 millimètres.",
+"Quel est l’organe le plus étendu du corps humain ?":"Elle mesure près de 2 mètres carrés chez un adulte.",
+"Combien de cavités a le cœur humain ?":"Le cœur bat environ 100 000 fois par jour.",
+"Combien de vertèbres a normalement le cou humain ?":"La girafe en a sept aussi, mais beaucoup plus longues !",
+"Environ combien pèse le cerveau d’un adulte ?":"Il ne pèse que 2 % du corps, mais consomme environ 20 % de son énergie.",
+"De combien poussent les cheveux en un mois, en moyenne ?":"On en a plus de 100 000 en moyenne, et en perdre quelques dizaines par jour est normal.",
+"Quel organe filtre le sang et fabrique l’urine ?":"Ils filtrent environ 180 litres par jour, dont presque tout est réabsorbé.",
+"Quelles cellules transportent l’oxygène dans le sang ?":"Un globule rouge vit environ 120 jours.",
+"Quel tendon célèbre se trouve à l’arrière de la cheville ?":"Dans la légende, la mère d’Achille l’avait plongé dans le Styx en le tenant par le talon, son seul point faible.",
+"Quelle vitamine manquait aux marins atteints du scorbut ?":"Les marins britanniques, nourris de citron vert, y ont gagné le surnom de « Limeys ».",
+"Qui a découvert la pénicilline ?":"C’était par hasard : une moisissure avait contaminé une de ses boîtes de culture.",
+"Contre quelle maladie Louis Pasteur a-t-il mis au point un vaccin en 1885 ?":"Le premier à recevoir ce vaccin, Joseph Meister, avait 9 ans : un chien l’avait mordu.",
+"Quelle maladie humaine a été totalement éradiquée grâce à la vaccination ?":"L’OMS a annoncé sa disparition en 1980.",
+"Quel médecin français a inventé le stéthoscope ?":"Le premier était un simple rouleau de papier : le médecin n’osait pas coller son oreille sur la poitrine d’une patiente.",
+"Qui a découvert les rayons X ?":"Il les a appelés X parce qu’il ne savait pas ce que c’était. Une des premières images montre la main de sa femme.",
+"En quelle année a eu lieu la première greffe du cœur d’humain à humain ?":"Elle a été réalisée au Cap, en Afrique du Sud, par Christiaan Barnard.",
+"Vrai ou faux ? Un bébé a plus d’os qu’un adulte.":"Il en a près de 300. Certains se soudent en grandissant, et il n’en reste que 206.",
+"Vrai ou faux ? Les vrais jumeaux ont exactement les mêmes empreintes digitales.":"Elles se forment dans le ventre de la mère et dépendent aussi du hasard.",
+"Vrai ou faux ? Les ongles continuent de pousser après la mort.":"C’est une illusion : la peau se dessèche et se rétracte, ce qui les fait paraître plus longs.",
+"Vrai ou faux ? On n’utilise que 10 % de son cerveau.":"L’imagerie montre que toutes les zones servent, même pendant le sommeil.",
+"Vrai ou faux ? Le poumon gauche est un peu plus petit que le droit.":"Il laisse un peu de place au cœur.",
+"Vrai ou faux ? On est un peu plus grand le matin que le soir.":"Les disques entre les vertèbres se tassent pendant la journée. On perd environ un centimètre.",
+"Vrai ou faux ? Le foie peut se régénérer en partie.":"C’est ce qui permet de donner une partie de son foie de son vivant."};
+const infoOf=q=>(q.i??INFO[q.q]??'').trim();
 function host(){
  const H=load('qz-host2',null)||{room:rnd(5),title:'Quiz de Noël',speed:true,mode:'theme',max:20,played:[],skip:[],dv:4,qs:DEF,pl:{},g:{ph:'edit',i:-1}};
  H.past??=[];
@@ -2983,7 +3253,7 @@ function host(){
  function pub(){const x=g(),ph=x.ph==='edit'?'lobby':x.ph,s={v:v=Math.max(Date.now(),v+1),ph,title:H.title,i:ph==='lobby'?-1:H.played.length-(ph==='pick'?0:1),n:total(),r:x.r,x:x.x||0,pl:ph==='q'||ph==='closed'||ph==='read'?[]:ranked(),done:{},txt:[],cnt:[]};
   if(ph==='pick'){s.cats=cats().map(c=>c[0]);const w=who();s.who=w?.n||'';s.wid=w?.id}
   const q=cur();if(q&&!['lobby','pick','board','end'].includes(ph)){s.q=q.q;s.k=q.k;s.cat=q.cat||'';if(ph!=='read'){s.o=q.o;s.dur=x.dur;s.left=Math.max(0,x.end-Date.now());for(const i in x.ans)s.done[i]=x.ans[i].m}
-   if(ph==='reveal'){s.c=O(q.k)?q.c:-1;s.good=q.a.split(';')[0].trim();s.cnt=q.o.map((_,k)=>Object.values(x.ans).filter(a=>a.a.o===k).length);s.txt=texts();s.poll=q.k==='num'||q.k==='uniq'?false:q.k==='txt'?!s.good&&!s.txt.some(t=>t.ok):q.c<0&&!s.txt.some(t=>t.ok)}}
+   if(ph==='reveal'){s.info=infoOf(q);s.c=O(q.k)?q.c:-1;s.good=q.a.split(';')[0].trim();s.cnt=q.o.map((_,k)=>Object.values(x.ans).filter(a=>a.a.o===k).length);s.txt=texts();s.poll=q.k==='num'||q.k==='uniq'?false:q.k==='txt'?!s.good&&!s.txt.some(t=>t.ok):q.c<0&&!s.txt.some(t=>t.ok)}}
   return s}
  const cast=()=>send(topic,pub()),upd=()=>{save();cast();draw()};
  net(T(H.room)+'/p/+',d=>{if(!d||typeof d.id!=='string'||!/^[A-Z]{10}$/.test(d.id)||typeof d.n!=='string')return;
@@ -3014,20 +3284,20 @@ function host(){
   const st=`<span class="dot ${online()?'on':''}"></span>${online()?`${pl.filter(p=>Date.now()-p.at<15000).length} en ligne`:'hors ligne'}`,s=pub(),hd=head(s,st);
   if(ph==='lobby'){h=`<div class="top"><span>${st}</span>${btn('edit','Modifier les questions')}</div>${off?'<p class="warn">Pas de connexion au jeu. Le site doit être en ligne (pas ouvert depuis un aperçu ou un fichier) et l’appareil connecté à internet.</p>':''}<div class="c" style="display:grid;gap:14px"><h1>${esc(H.title)}</h1>${qr(H.room)}<p>Scannez, ou entrez le code</p><p class="big code">${H.room}</p><div class="row" style="justify-content:center"><button data-share>Envoyer le lien</button><button data-tv>Copier le lien télé</button></div><p id="msg" role="status"></p></div><div class="chips">${pl.map(p=>`<span class="chip" style="${Date.now()-p.at<15000?'':'opacity:.55'}">${av(p.id,p.n)}${esc(p.n)} <button data-kick="${p.id}" aria-label="Retirer ${esc(p.n)}">×</button></span>`).join('')||'<p>Les joueurs apparaîtront ici.</p>'}</div>`;b=btn('fresh',`Commencer (${total()} questions)`,'go',H.qs.length?'':'disabled')}
   else if(ph==='pick'){const w=who();h=`${hd}<h1>Quel thème ?</h1><p>${w?`${av(w.id,w.n,'m')} ${esc(w.n)} est en bas du classement : à lui ou elle de choisir.`:'Demandez à la famille, puis touchez le thème.'}</p><div class="opts">${cats().map(([c,n],j)=>`<button class="opt ${cc(j)}" data-cat="${esc(c)}">${ICON[j%4]}<span>${esc(c)}</span><b class="n">${n}</b></button>`).join('')}</div>`;b=btn('luck','Au hasard','go')}
-  else if(ph==='read'){h=`${hd}<p>${esc(q.cat)}</p><h2>${esc(q.q)}</h2><p>Lisez la question à voix haute. Les réponses s’affichent au départ du chrono.</p>`;b=btn('run',`Lancer les ${x.dur} secondes`,'go')}
-  else if(ph==='q'){h=`${hd}<div class="ask"><h2>${esc(q.q)}</h2>${timer()}</div>${O(q.k)?`<div class="opts">${q.o.map((o,j)=>`<div class="opt o${j}">${ICON[j]}<span>${esc(o)}</span></div>`).join('')}</div>`:''}<h2>${n} sur ${pl.length} ont répondu</h2><div class="chips">${pl.map(p=>`<span class="chip ${x.ans[p.id]?'ok':''}">${av(p.id,p.n)}${esc(p.n)}</span>`).join('')}</div>`;b=btn('plus','+10 s')+btn('close',n&&n>=pl.length?'Tout le monde a répondu':'Arrêter le chrono','go')}
-  else if(ph==='closed'){const t=[...new Map(texts().map(t=>[norm(t.t),t])).entries()];h=`${hd}<h2>${esc(q.q)}</h2><p>${n} réponse${n>1?'s':''} reçue${n>1?'s':''}.</p>${t.length&&q.k!=='num'?`<div class="paper"><b>${q.k==='uniq'?'Décochez les réponses fausses. Les doublons ne marquent rien.':'Réponses écrites : cochez celles qui comptent'}</b>${t.map(([k,t])=>`<label class="judge"><input type="checkbox" data-ok="${esc(k)}" ${t.v??t.ok?'checked':''}><span>${esc(t.t)}${t.dup?' (en double)':''}</span></label>`).join('')}</div>`:''}<div>${btn('peek',peek?`Réponse : ${esc((O(q.k)&&q.o[q.c])||q.a||(q.k==='uniq'?'toute réponse juste et unique':'aucune, c’est un vote'))}`:'Voir la bonne réponse en secret')}</div>`;b=btn('reveal',grace?'Dernières réponses…':'Révéler la réponse','go',grace?'disabled':'')}
+  else if(ph==='read'){h=`${hd}<p>${esc(q.cat)}</p><h2>${fr(q.q)}</h2><p>Lisez la question à voix haute. Les réponses s’affichent au départ du chrono.</p>`;b=btn('run',`Lancer les ${x.dur} secondes`,'go')}
+  else if(ph==='q'){h=`${hd}<div class="ask"><h2>${fr(q.q)}</h2>${timer()}</div>${O(q.k)?`<div class="opts">${q.o.map((o,j)=>`<div class="opt o${j}">${ICON[j]}<span>${esc(o)}</span></div>`).join('')}</div>`:''}<h2>${n} sur ${pl.length} ont répondu</h2><div class="chips">${pl.map(p=>`<span class="chip ${x.ans[p.id]?'ok':''}">${av(p.id,p.n)}${esc(p.n)}</span>`).join('')}</div>`;b=btn('plus','+10 s')+btn('close',n&&n>=pl.length?'Tout le monde a répondu':'Arrêter le chrono','go')}
+  else if(ph==='closed'){const t=[...new Map(texts().map(t=>[norm(t.t),t])).entries()];h=`${hd}<h2>${fr(q.q)}</h2><p>${n} réponse${n>1?'s':''} reçue${n>1?'s':''}.</p>${t.length&&q.k!=='num'?`<div class="paper"><b>${q.k==='uniq'?'Décochez les réponses fausses. Les doublons ne marquent rien.':'Réponses écrites : cochez celles qui comptent'}</b>${t.map(([k,t])=>`<label class="judge"><input type="checkbox" data-ok="${esc(k)}" ${t.v??t.ok?'checked':''}><span>${esc(t.t)}${t.dup?' (en double)':''}</span></label>`).join('')}</div>`:''}<div>${btn('peek',peek?`Réponse : ${esc((O(q.k)&&q.o[q.c])||q.a||(q.k==='uniq'?'toute réponse juste et unique':'aucune, c’est un vote'))}`:'Voir la bonne réponse en secret')}</div>`;b=btn('reveal',grace?'Dernières réponses…':'Révéler la réponse','go',grace?'disabled':'')}
   else if(ph==='reveal'){const t=[...new Map(s.txt.map(t=>[norm(t.t),t])).entries()];h=hd+result(s)+`${t.length&&q.k!=='num'?`<details class="paper"><summary>Corriger les réponses écrites</summary><div>${t.map(([k,t])=>`<label class="judge"><input type="checkbox" data-ok="${esc(k)}" ${t.v??t.ok?'checked':''}><span>${esc(t.t)}${t.dup?' (en double)':''}</span></label>`).join('')}</div></details>`:''}`;b=btn('board','Classement')+btn('next',last?'Résultat final':'Question suivante','go')}
   else if(ph==='board'){h=`${hd}<h1>Classement</h1>${rank(ranked())}`;b=btn('back','Retour')+btn('next',last?'Résultat final':'Question suivante','go')}
   else{const r=ranked();h=`${r[0]?av(r[0].id,r[0].n,'xl'):SCENE}<h1 class="c">${esc(r[0]?.n||'Personne')} gagne le quiz !</h1>${rank(r)}`;b=btn('quit','Nouvelle partie','go')}
   if(!['lobby','end'].includes(ph))h+=`<div class="row">${ph==='pick'?'':ph!=='read'?btn('again','Rejouer la question','link'):btn('pass','Passer cette question','link')}${btn('mute',mute?'Remettre le son':'Couper le son','link')}<button class="link" data-stop>Arrêter la partie</button></div>`;
   app.innerHTML=h+bar(b);lastS=-1;tick()}
  const themes=()=>[...new Set(H.qs.map(q=>q.cat||'Divers'))];
- function editor(){if(filt&&!themes().includes(filt))filt='';app.innerHTML=`<h1>Vos questions</h1><div class="paper"><label class="f">Nom du quiz<input id="ti" value="${esc(H.title)}" maxlength="40"></label><label class="row"><input type="checkbox" id="sp" ${H.speed?'checked':''}><span class="grow">Plus de points si on répond vite</span></label><label class="f">Ordre des questions<select id="mo">${[['theme','Les joueurs choisissent un thème'],['rand','Au hasard, tous thèmes mélangés'],['order','Dans l’ordre de la liste']].map(([v,t])=>`<option value="${v}" ${H.mode===v?'selected':''}>${t}</option>`).join('')}</select></label><label class="f">Questions par partie<input id="mx" type="number" inputmode="numeric" min="1" max="200" value="${+H.max}"></label></div><label class="f">Afficher<select id="fi"><option value="">Toutes les questions (${H.qs.length})</option>${themes().map(c=>`<option ${c===filt?'selected':''}>${esc(c)}</option>`).join('')}</select></label><datalist id="th">${themes().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${H.qs.map((q,i)=>filt&&(q.cat||'Divers')!==filt?'':`<details class="paper" data-i="${i}" ${i===open?'open':''}><summary>${i+1}. ${esc(q.q||'Nouvelle question')}</summary><div><label class="f">Question<textarea id="q${i}" data-f="q" rows="2" maxlength="200">${esc(q.q)}</textarea></label><label class="f">Thème<input id="t${i}" data-f="cat" list="th" maxlength="30" value="${esc(q.cat||'')}"></label><label class="f">Comment on répond<select id="k${i}" data-f="k">${[['mc','Choisir une réponse'],['mix','Choisir, ou écrire la sienne'],['txt','Écrire sa réponse'],['num','Deviner un nombre, au plus proche'],['uniq','Écrire une réponse différente des autres']].map(([v,t])=>`<option value="${v}" ${q.k===v?'selected':''}>${t}</option>`).join('')}</select></label>${O(q.k)?`<p class="small">Cochez la bonne réponse. Laissez un choix vide pour l’enlever.</p>${[0,1,2,3].map(j=>`<div class="row" style="flex-wrap:nowrap"><input type="radio" name="c${i}" data-c="${j}" aria-label="Bonne réponse : choix ${j+1}" ${q.c===j?'checked':''}><input id="o${i}-${j}" data-opt="${j}" aria-label="Choix ${j+1}" placeholder="Choix ${j+1}" maxlength="60" value="${esc(q.o[j]||'')}"></div>`).join('')}<label class="row"><input type="radio" name="c${i}" data-c="-1" ${q.c<0?'checked':''}><span class="grow">Pas de bonne réponse, c’est un vote</span></label>`:q.k==='uniq'?'<p class="small">1000 points si personne d’autre n’a écrit la même chose. Vous pouvez refuser une réponse fausse.</p>':`<label class="f">${q.k==='num'?'Le bon nombre (200 points de moins par unité d’écart)':'Réponses acceptées, séparées par ;'}<input ${q.k==='num'?'inputmode="numeric"':''} id="a${i}" data-f="a" value="${esc(q.a)}" placeholder="${q.k==='num'?'':'Vide : vous jugez vous-même'}"></label>`}<label class="f">Secondes pour répondre<input id="d${i}" data-f="d" type="number" inputmode="numeric" min="5" max="300" value="${+q.d}"></label><div class="row"><button data-mv="-1">Monter</button><button data-mv="1">Descendre</button><button data-del>Supprimer</button></div></div></details>`).join('')}<button data-add>Ajouter une question</button><details class="paper"><summary>Copier le quiz vers un autre appareil</summary><div><p class="small">Copiez ce texte, puis collez-le ici sur l’autre appareil et validez.</p><textarea id="io" rows="4"></textarea><div class="row"><button data-exp>Copier mes questions</button><button data-imp>Utiliser ce texte</button></div><p id="msg" role="status"></p></div></details>${bar(btn('lobby','Inviter la famille','go'))}`}
+ function editor(){if(filt&&!themes().includes(filt))filt='';app.innerHTML=`<h1>Vos questions</h1><div class="paper"><label class="f">Nom du quiz<input id="ti" value="${esc(H.title)}" maxlength="40"></label><label class="row"><input type="checkbox" id="sp" ${H.speed?'checked':''}><span class="grow">Plus de points si on répond vite</span></label><label class="f">Ordre des questions<select id="mo">${[['theme','Les joueurs choisissent un thème'],['rand','Au hasard, tous thèmes mélangés'],['order','Dans l’ordre de la liste']].map(([v,t])=>`<option value="${v}" ${H.mode===v?'selected':''}>${t}</option>`).join('')}</select></label><label class="f">Questions par partie<input id="mx" type="number" inputmode="numeric" min="1" max="200" value="${+H.max}"></label></div><label class="f">Afficher<select id="fi"><option value="">Toutes les questions (${H.qs.length})</option>${themes().map(c=>`<option ${c===filt?'selected':''}>${esc(c)}</option>`).join('')}</select></label><datalist id="th">${themes().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${H.qs.map((q,i)=>filt&&(q.cat||'Divers')!==filt?'':`<details class="paper" data-i="${i}" ${i===open?'open':''}><summary>${i+1}. ${fr(q.q||'Nouvelle question')}</summary><div><label class="f">Question<textarea id="q${i}" data-f="q" rows="2" maxlength="200">${esc(q.q)}</textarea></label><label class="f">Thème<input id="t${i}" data-f="cat" list="th" maxlength="30" value="${esc(q.cat||'')}"></label><label class="f">Comment on répond<select id="k${i}" data-f="k">${[['mc','Choisir une réponse'],['mix','Choisir, ou écrire la sienne'],['txt','Écrire sa réponse'],['num','Deviner un nombre, au plus proche'],['uniq','Écrire une réponse différente des autres']].map(([v,t])=>`<option value="${v}" ${q.k===v?'selected':''}>${t}</option>`).join('')}</select></label>${O(q.k)?`<p class="small">Cochez la bonne réponse. Laissez un choix vide pour l’enlever.</p>${[0,1,2,3].map(j=>`<div class="row" style="flex-wrap:nowrap"><input type="radio" name="c${i}" data-c="${j}" aria-label="Bonne réponse : choix ${j+1}" ${q.c===j?'checked':''}><input id="o${i}-${j}" data-opt="${j}" aria-label="Choix ${j+1}" placeholder="Choix ${j+1}" maxlength="60" value="${esc(q.o[j]||'')}"></div>`).join('')}<label class="row"><input type="radio" name="c${i}" data-c="-1" ${q.c<0?'checked':''}><span class="grow">Pas de bonne réponse, c’est un vote</span></label>`:q.k==='uniq'?'<p class="small">1000 points si personne d’autre n’a écrit la même chose. Vous pouvez refuser une réponse fausse.</p>':`<label class="f">${q.k==='num'?'Le bon nombre (200 points de moins par unité d’écart)':'Réponses acceptées, séparées par ;'}<input ${q.k==='num'?'inputmode="numeric"':''} id="a${i}" data-f="a" value="${esc(q.a)}" placeholder="${q.k==='num'?'':'Vide : vous jugez vous-même'}"></label>`}<label class="f">Anecdote affichée avec la réponse<textarea id="i${i}" data-f="i" rows="3" maxlength="300" placeholder="Facultatif">${esc(infoOf(q))}</textarea></label><label class="f">Secondes pour répondre<input id="d${i}" data-f="d" type="number" inputmode="numeric" min="5" max="300" value="${+q.d}"></label><div class="row"><button data-mv="-1">Monter</button><button data-mv="1">Descendre</button><button data-del>Supprimer</button></div></div></details>`).join('')}<button data-add>Ajouter une question</button><details class="paper"><summary>Copier le quiz vers un autre appareil</summary><div><p class="small">Copiez ce texte, puis collez-le ici sur l’autre appareil et validez.</p><textarea id="io" rows="4"></textarea><div class="row"><button data-exp>Copier mes questions</button><button data-imp>Utiliser ce texte</button></div><p id="msg" role="status"></p></div></details>${bar(btn('lobby','Inviter la famille','go'))}`}
  const clean=()=>H.qs.forEach(q=>{const good=q.o[q.c];const o=q.o.map(s=>(s||'').trim());q.o=o.filter(Boolean);q.c=good?.trim()?q.o.indexOf(good.trim()):-1;if(O(q.k)&&q.o.length<2)q.k='txt'});
  const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);$('#msg').textContent=m}catch{$('#msg').textContent=t}};
  app.addEventListener('input',e=>{const t=e.target,i=t.closest('[data-i]')?.dataset.i;if(t.id==='ti')H.title=t.value;if(t.id==='sp')H.speed=t.checked;if(t.id==='mo')H.mode=t.value;if(t.id==='mx')H.max=t.value;if(t.id==='fi'){filt=t.value;open=-1;editor()}
-  if(i!=null){const q=H.qs[i];open=+i;if(t.dataset.f){q[t.dataset.f]=t.value;if(t.dataset.f==='q')t.closest('details').firstElementChild.textContent=`${+i+1}. ${t.value||'Nouvelle question'}`;if(t.dataset.f==='k')editor()}if(t.dataset.opt!=null)q.o[+t.dataset.opt]=t.value;if(t.dataset.c!=null)q.c=+t.dataset.c}
+  if(i!=null){const q=H.qs[i];open=+i;if(t.dataset.f){if(t.dataset.f==='q')q.i??=INFO[q.q];q[t.dataset.f]=t.value;if(t.dataset.f==='q')t.closest('details').firstElementChild.textContent=`${+i+1}. ${t.value||'Nouvelle question'}`;if(t.dataset.f==='k')editor()}if(t.dataset.opt!=null)q.o[+t.dataset.opt]=t.value;if(t.dataset.c!=null)q.c=+t.dataset.c}
   if(t.dataset.ok!=null){g().ok[t.dataset.ok]=t.checked;if(g().ph==='reveal'){score();upd()}}
   save()});
  app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,i=+b.closest('[data-i]')?.dataset.i;
@@ -3036,12 +3306,12 @@ function host(){
   else if(d.kick){delete H.pl[d.kick];upd()}
   else if('stop'in d){if(b.dataset.sure){A.quit();upd()}else{b.dataset.sure=1;b.textContent='Confirmer l’arrêt ?'}}
   else if('share'in d){const u=url(H.room);navigator.share?navigator.share({title:H.title,text:'Rejoins le quiz !',url:u}).catch(()=>{}):copy(u,'Lien copié.')}
-  else if('tv'in d)copy(url(H.room,'tv-'),'Lien copié : ouvrez-le sur l’écran relié à la télé.');
+  else if('tv'in d)copy(url(H.room,'tv-'),'Lien copié. Ouvrez-le sur l’appareil relié à la télé, écran couché. Ou allez sur le site et tapez le code, puis « Afficher sur la télé ».');
   else if('add'in d){H.qs.push({...Q('',['',''],-1),cat:filt||'Famille'});open=H.qs.length-1;save();editor();$('#q'+open).focus()}
   else if('del'in d){if(!d.sure){d.sure=1;b.textContent='Confirmer ?';return}H.qs.splice(i,1);open=-1;save();editor()}
   else if(d.mv){const j=i+ +d.mv;if(H.qs[j]){[H.qs[i],H.qs[j]]=[H.qs[j],H.qs[i]];open=j;save();editor()}}
   else if('exp'in d){const t=JSON.stringify({title:H.title,qs:H.qs});$('#io').value=t;copy(t,'Questions copiées.')}
-  else if('imp'in d){try{const o=JSON.parse($('#io').value);if(!Array.isArray(o.qs)||!o.qs.length)throw 0;H.qs=o.qs.map(q=>({q:String(q.q||''),o:(q.o||[]).slice(0,4).map(String),c:Number.isInteger(q.c)?q.c:-1,k:['mc','mix','txt','num','uniq'].includes(q.k)?q.k:'mc',a:String(q.a||''),d:+q.d||30,cat:String(q.cat||'')}));H.title=String(o.title||H.title);open=-1;save();editor()}catch{$('#msg').textContent='Ce texte ne vient pas du bouton « Copier mes questions ».'}}
+  else if('imp'in d){try{const o=JSON.parse($('#io').value);if(!Array.isArray(o.qs)||!o.qs.length)throw 0;H.qs=o.qs.map(q=>({q:String(q.q||''),o:(q.o||[]).slice(0,4).map(String),c:Number.isInteger(q.c)?q.c:-1,k:['mc','mix','txt','num','uniq'].includes(q.k)?q.k:'mc',a:String(q.a||''),d:+q.d||30,cat:String(q.cat||''),...(typeof q.i==='string'?{i:q.i.slice(0,300)}:{})}));H.title=String(o.title||H.title);open=-1;save();editor()}catch{$('#msg').textContent='Ce texte ne vient pas du bouton « Copier mes questions ».'}}
  });
  onPic=()=>{if(g().ph!=='edit')draw()};
  const tick=()=>{const x=g();if(x.ph==='q'){drawTime(x.end-Date.now(),x.dur,true);if(Date.now()>=x.end){A.close();upd()}}};
@@ -3051,7 +3321,7 @@ function host(){
 // ================= ACCUEIL
 function route(){const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^(tv-)?([A-Za-z]{5})$/);
  if(m)player(m[2].toUpperCase(),!!m[1]);else if(h==='animer')host();
- else{app.innerHTML=`${SCENE}<h1 class="c">Quiz de Noël</h1><form id="cf" class="paper"><label class="f" for="cd">Code de la partie</label><input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="5 lettres" required pattern="[A-Za-z]{5}"><button class="go">Jouer</button></form><button id="an">Je suis l’animateur</button>`;
-  $('#cf').onsubmit=e=>{e.preventDefault();location.hash=$('#cd').value.toUpperCase()};$('#an').onclick=()=>location.hash='animer'}}
+ else{app.innerHTML=`${SCENE}<h1 class="c">Quiz de Noël</h1><form id="cf" class="paper"><label class="f" for="cd">Code de la partie</label><input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="5 lettres" required pattern="[A-Za-z]{5}"><button class="go">Jouer</button><button id="tvb" name="tv">Afficher sur la télé</button></form><button id="an">Je suis l’animateur</button>`;
+  $('#cf').onsubmit=e=>{e.preventDefault();location.hash=(e.submitter?.id==='tvb'?'tv-':'')+$('#cd').value.toUpperCase()};$('#an').onclick=()=>location.hash='animer'}}
 addEventListener('hashchange',()=>location.reload());route();
 }</script></body></html>
