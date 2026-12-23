@@ -1,6 +1,6 @@
 # Quiz de Noël
 
-Quiz en direct pour la famille : 459 questions en 14 thèmes, chrono de 30 secondes, photos des joueurs, classement et vue télé.
+Quiz en direct pour la famille : 459 questions en 14 thèmes, chrono réglable, piège à tricheurs, photos des joueurs, classement et vue télé.
 
 **Jouer :** https://bulboel.github.io/quiz-noel/
 
