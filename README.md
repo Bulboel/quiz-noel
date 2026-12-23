@@ -1,6 +1,6 @@
 # Quiz de Noël
 
-Quiz en direct pour la famille : 459 questions en 14 thèmes, chrono réglable, piège à tricheurs, photos des joueurs, classement et vue télé.
+Quiz en direct pour la famille : 571 questions en 17 thèmes, dont Harry Potter, Famille et Amis, chrono réglable, piège à tricheurs, photos des joueurs, classement et vue télé.
 
 **Jouer :** https://bulboel.github.io/quiz-noel/
 
