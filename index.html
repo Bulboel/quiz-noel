@@ -143,6 +143,7 @@ label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
 .fit .lob{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:60px}.fit .qr{width:350px}.fit .code{font-size:104px;line-height:1}.fit .scene{width:calc(100% + 96px);margin:auto -48px 0;max-height:300px}
 @keyframes drop2{to{transform:translateY(900px) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.conf,#snow{display:none}*{animation:none!important;transition:none!important}}
+#mh{position:fixed;right:18px;bottom:14px;margin:0;padding:8px 16px;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:600;z-index:5}#mh[hidden]{display:none}
 </style></head><body><main id="app"></main>
 <script src="firebase-config.js"></script>
 <script>//---------------------------------------------------------------------
@@ -2495,8 +2496,42 @@ async function fire(sub,cb){
 const send=(t,o)=>{const m=JSON.stringify(o);clients.forEach(c=>c.connected&&c.publish(t,m))};
 let lock;const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();clients.forEach(c=>{if(!c.connected)try{c.reconnect()}catch{}})}});addEventListener('pointerdown',awake,{once:true});
-let ac,mute=load('qz-mute',false);addEventListener('pointerdown',()=>{try{ac??=new AudioContext();ac.resume()}catch{}});
+let ac,mute=load('qz-mute',false);for(const e of ['pointerdown','click','keydown'])addEventListener(e,()=>{try{ac??=new AudioContext();if(ac.state!=='running')ac.resume()}catch{}});
 const beep=(f,d=.12)=>{if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)};
+// Boîte à musique : chants traditionnels du domaine public, joués note à note par le navigateur (aucun fichier à charger).
+// Une mesure entre chaque barre ; « G4.5 » = sol pendant une demi-pulsation, sans nombre = une pulsation. Accords : un par mesure.
+const SONGS=[
+['Vive le vent',4,176,'G4 E5 D5 C5|G4:3 G4:.5 G4:.5|G4 E5 D5 C5|A4:4|A4 F5 E5 D5|B4:4|G5 G5 F5 D5|E5:4|G4 E5 D5 C5|G4:4|G4 E5 D5 C5|A4:3 A4|A4 F5 E5 D5|G5 G5 G5 G5|A5 G5 F5 D5|C5:2 G5:2|E5 E5 E5:2|E5 E5 E5:2|E5 G5 C5:1.5 D5:.5|E5:4|F5 F5 F5:1.5 F5:.5|F5 E5 E5 E5:.5 E5:.5|E5 D5 D5 E5|D5:2 G5:2|E5 E5 E5:2|E5 E5 E5:2|E5 G5 C5:1.5 D5:.5|E5:4|F5 F5 F5:1.5 F5:.5|F5 E5 E5 E5:.5 E5:.5|G5 G5 F5 D5|C5:4','C C C F F G G C C C C F F G G C C C C C F C G G C C C C F C G C'],
+['Douce nuit',3,92,'G4:1.5 A4:.5 G4|E4:3|G4:1.5 A4:.5 G4|E4:3|D5:2 D5|B4:3|C5:2 C5|G4:3|A4:2 A4|C5:1.5 B4:.5 A4|G4:1.5 A4:.5 G4|E4:3|A4:2 A4|C5:1.5 B4:.5 A4|G4:1.5 A4:.5 G4|E4:3|D5:2 D5|F5:1.5 D5:.5 B4|C5:3|E5:3|C5 G4 E4|G4:1.5 F4:.5 D4|C4:3|C4:3','C C C C G G C C F F C C F F C C G G C C C G C C'],
+['Mon beau sapin',3,104,'R:2.5 G4:.5|C5:.75 C5:.25 C5 D5|E5:.75 E5:.25 E5:1.5 E5:.5|D5:.5 E5:.5 F5 B4|D5 C5 R:.5 G4:.5|C5:.75 C5:.25 C5 D5|E5:.75 E5:.25 E5:1.5 E5:.5|D5:.5 E5:.5 F5 B4|D5 C5 R:.5 G5:.5|G5:.5 E5:.5 A5:1.5 G5:.5|G5:.5 F5:.5 F5:1.5 F5:.5|F5:.5 D5:.5 G5:1.5 F5:.5|F5:.5 E5:.5 E5 R:.5 G4:.5|C5:.75 C5:.25 C5 D5|E5:.75 E5:.25 E5:1.5 E5:.5|D5:.5 E5:.5 F5 B4|D5 C5:2','- C C G C C C G C C G G C C C G C'],
+['Deck the Halls',4,150,'G5:1.5 F5:.5 E5 D5|C5 D5 E5 C5|D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5|C5 B4 C5:2|G5:1.5 F5:.5 E5 D5|C5 D5 E5 C5|D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5|C5 B4 C5:2|D5:1.5 E5:.5 F5 D5|E5:1.5 F5:.5 G5 D5|E5:.5 F#5:.5 G5 A5:.5 B5:.5 C6|B5 A5 G5:2|G5:1.5 F5:.5 E5 D5|C5 D5 E5 C5|A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5|E5 D5 C5:2','C C G C C C G C G C C G C C F C'],
+['We Wish You a Merry Christmas',3,150,'R:2 G4|C5 C5:.5 D5:.5 C5:.5 B4:.5|A4 A4 A4|D5 D5:.5 E5:.5 D5:.5 C5:.5|B4 G4 G4|E5 E5:.5 F5:.5 E5:.5 D5:.5|C5 A4 G4:.5 G4:.5|A4 D5 B4|C5:2 G4|C5 C5 C5|B4:2 B4|C5 B4 A4|G4:2 D5|E5 D5 C5|G5 G4 G4:.5 G4:.5|A4 D5 B4|C5:3','- C F D G E Am G C C G Am G C C G C'],
+['Les anges dans nos campagnes',4,144,'A4 A4 A4 C5|C5:1.5 Bb4:.5 A4:2|A4 G4 A4 C5|A4:1.5 G4:.5 F4:2|A4 A4 A4 C5|C5:1.5 Bb4:.5 A4:2|A4 G4 A4 C5|A4:1.5 G4:.5 F4:2|C5:2 D5:.5 C5:.5 Bb4:.5 A4:.5|Bb4:2 C5:.5 Bb4:.5 A4:.5 G4:.5|A4:2 Bb4:.5 A4:.5 G4:.5 F4:.5|G4:1.5 C4:.5 C4:2|F4 G4 A4 Bb4|A4:2 G4:2|C5:2 D5:.5 C5:.5 Bb4:.5 A4:.5|Bb4:2 C5:.5 Bb4:.5 A4:.5 G4:.5|A4:2 Bb4:.5 A4:.5 G4:.5 F4:.5|G4:1.5 C4:.5 C4:2|F4 G4 A4 Bb4|A4:2 G4:2|F4:4','F F F F F F F F F Gm F C F C F Gm F C F C F'],
+['Joy to the World',4,152,'C6:2 B5:1.5 A5:.5|G5:3 F5|E5:2 D5:2|C5:3 G5|A5:3 A5|B5:3 B5|C6:3 C6|C6 B5 A5 G5|G5:1.5 F5:.5 E5 C6|C6 B5 A5 G5|G5:1.5 F5:.5 E5 E5|E5 E5 E5 E5:.5 F5:.5|G5:3 F5:.5 E5:.5|D5 D5 D5 D5:.5 E5:.5|F5:3 E5:.5 D5:.5|C5 C6:2 A5|G5:1.5 F5:.5 E5 F5|E5:2 D5:2|C5:4','C C G C F G C C C C C C C G G C C G C'],
+['Greensleeves',3,126,'R:2 A4|C5:2 D5|E5:1.5 F5:.5 E5|D5:2 B4|G4:1.5 A4:.5 B4|C5:2 A4|A4:1.5 G#4:.5 A4|B4:2 G#4|E4:2 A4|C5:2 D5|E5:1.5 F5:.5 E5|D5:2 B4|G4:1.5 A4:.5 B4|C5:1.5 B4:.5 A4|G#4:1.5 F#4:.5 G#4|A4:3|A4:3|G5:3|G5:1.5 F#5:.5 E5|D5:2 B4|G4:1.5 A4:.5 B4|C5:2 A4|A4:1.5 G#4:.5 A4|B4:2 G#4|E4:3|G5:3|G5:1.5 F#5:.5 E5|D5:2 B4|G4:1.5 A4:.5 B4|C5:1.5 B4:.5 A4|G#4:1.5 F#4:.5 G#4|A4:3|A4:3','- Am Am G G Am Am E E Am Am G G Am E Am Am C C G G Am Am E E C C G G Am E Am Am']];
+const CH={C:[48,64,67],F:[41,60,65],G:[43,59,62],D:[50,62,66],E:[40,59,64],Am:[45,60,64],Gm:[43,58,62]};
+const midi=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+// Liste de [instant, note, volume] d’un chant, en secondes ; deux fois de suite, puis on passe au suivant.
+const score=([,mt,bpm,mel,ch])=>{const u=60/bpm,ev=[],bars=mel.split('|'),cs=ch.split(' ');let t=0;for(let r=0;r<2;r++)bars.forEach((b,i)=>{let x=t;for(const w of b.split(' ')){const [n,d]=w.split(':');if(n!=='R')ev.push([x*u,midi(n)+12,.5]);x+=+(d||1)}const c=CH[cs[i]];if(c){ev.push([t*u,c[0],.42]);for(let k=1;k<mt;k++)ev.push([(t+k)*u,c[1+(k+1)%2],.16])}t+=mt});return {ev:ev.sort((a,b)=>a[0]-b[0]),len:t*u+2.5}};
+const music=(()=>{let out,cur=null,i=0,t0=0,n=order(),el=null,files=[],fi=0;
+ function order(){return SONGS.map((_,k)=>k).sort(()=>Math.random()-.5)}
+ const open=()=>{if(out||!ac)return;out=ac.createGain();out.gain.value=0;const d=ac.createDelay(1),fb=ac.createGain(),w=ac.createGain();d.delayTime.value=.27;fb.gain.value=.32;w.gain.value=.28;out.connect(ac.destination);out.connect(d);d.connect(fb).connect(d);d.connect(w).connect(ac.destination)};
+ const ding=(t,m,v)=>{const f=440*2**((m-69)/12),low=m<56,L=low?1.6:1.9;for(const [h,a,l] of low?[[1,1,1],[2,.25,.5]]:[[1,1,1],[2,.18,.6],[4.02,.1,.22]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a*.3,t+.006);g.gain.exponentialRampToValueAtTime(.0004,t+L*l);o.connect(g).connect(out);o.start(t);o.stop(t+L*l+.02)}};
+ const pump=()=>{const a=ac.currentTime;if(!cur){cur=score(SONGS[n[i%n.length]]);cur.k=0;t0=a+.25}
+  if(t0+(cur.ev[cur.k]?.[0]??1e9)<a-1)t0=a+.1-(cur.ev[cur.k][0]);
+  while(cur.k<cur.ev.length&&t0+cur.ev[cur.k][0]<a+2.5){const e=cur.ev[cur.k++];ding(Math.max(a,t0+e[0]),e[1],e[2])}
+  if(a>t0+cur.len){cur=null;i++}};
+ const file=()=>{if(!files.length)return;if(!el){el=new Audio;el.onended=()=>{fi++;el.removeAttribute('src');file()};el.onerror=()=>{if(el.src&&++file.bad<files.length){fi++;el.removeAttribute('src');file()}}}if(!el.src)el.src=URL.createObjectURL(files[fi%files.length]);if(el.paused)el.play().then(()=>file.bad=0).catch(()=>{})};file.bad=0;
+ return {
+  // Appelé plusieurs fois par seconde. v = volume (0 à 1), coupe = musique arrêtée.
+  set(play,v){const mine=files.length>0;if(el){if(play&&mine)el.volume=Math.min(1,v);else if(!el.paused)el.pause()}
+   if(play&&mine)file();open();if(!out)return;const go=play&&!mine&&ac.state==='running';out.gain.setTargetAtTime(go?v:0,ac.currentTime,.35);if(go)pump()},
+  next(){if(files.length){fi++;if(el){el.pause();el.removeAttribute('src')}}else if(cur){cur=null;i++}},
+  title(){return files.length?files[fi%files.length].name.replace(/\.\w+$/,''):SONGS[n[i%n.length]][0]},
+  files(l){files=l;fi=0;if(el){el.pause();el.removeAttribute('src')}},get n(){return files.length},blocked:()=>!ac||ac.state!=='running',_:{SONGS,score}}})();
+// Les musiques ajoutées restent dans ce navigateur : elles ne sont jamais envoyées.
+const shelf=f=>new Promise((ok,no)=>{const r=indexedDB.open('qz-musique',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('m','readwrite'),q=f(t.objectStore('m'));t.oncomplete=()=>{ok(q.result);r.result.close()};t.onerror=t.onabort=()=>{no(t.error);r.result.close()}}});
+
 const O=k=>k==='mc'||k==='mix',cc=n=>`o${n%4}`;
 const T=r=>'quiz-noel-famille/'+r;
 // ---- pièces communes
@@ -2532,6 +2567,7 @@ function player(room,tv){if(tv){document.body.classList.add('tv');awake();
   const fit=()=>{const w=innerWidth,h=innerHeight,on=w>h;document.body.classList.toggle('fit',on);if(!on){app.style.transform=app.style.minHeight=app.style.width='';return}
    app.style.transform='none';let W=1280;for(let k=0;k<4;k++){app.style.width=W+'px';app.style.minHeight=W*h/w+'px';const need=app.offsetHeight*w/h;if(need<=W+1)break;W=need}
    app.style.transform=`scale(${Math.min(w/W,h/app.offsetHeight)})`};
+  const mh=document.createElement('p');mh.id='mh';mh.textContent='Appuyez sur OK pour la musique';mh.hidden=true;document.body.append(mh);let mx;setInterval(()=>{const m=Date.now()-seen<15000&&s?.mu;music.set(!!m&&!mute,m?m.v:0);if(m){if(mx!=null&&mx!==m.x)music.next();mx=m.x}mh.hidden=!m||!music.blocked()},400);
   const sn=document.createElement('div');sn.id='snow';sn.innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${(i*41)%100}%;animation-delay:-${(i*2.3)%14}s;animation-duration:${10+i%7}s;scale:${.6+(i%4)*.3}"></i>`).join('');document.body.append(sn);
   new MutationObserver(fit).observe(app,{childList:true});addEventListener('resize',fit);document.fonts?.ready.then(fit);
   addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})})}
@@ -4264,7 +4300,8 @@ const toWrite=q=>{q.q=RENAME[q.q]||q.q;const u=q.k==='mc'&&!q.a&&!WRITE[q.q]&&(N
 DEF.push(...DEF5);DEF.forEach(tidy);DEF.forEach(toWrite);
 function host(){
  const H=load('qz-host2',null)||{room:rnd(5),title:'Quiz de Noël',speed:true,mode:'theme',max:20,played:[],skip:[],off:['Amis'],dv:6,qs:DEF,pl:{},g:{ph:'edit',i:-1}};
- H.past??=[];H.sec??=10;H.wr??=50;H.off??=[];H.anti??=true;
+ H.past??=[];H.sec??=10;H.wr??=50;H.mu??=1;H.mv??=50;let quiet=false,skipM=0;shelf(m=>m.get('l')).then(l=>{if(l?.length){music.files(l);if(g().ph==='edit')editor()}}).catch(()=>{});
+ const vol=()=>H.mv/100*(['read','q'].includes(g().ph)?.4:1),plays=()=>!quiet&&!mute&&g().ph!=='edit';H.off??=[];H.anti??=true;
  if((H.dv||1)===5){H.qs.forEach(toWrite);H.dv=6;store('qz-host2',H)}
  if((H.dv||1)<5){H.qs.forEach(tidy);H.qs.forEach(toWrite);H.off=['Amis']; // quiz déjà enregistré : on garde les réglages et les questions perso, on ajoute les lots manquants
   const old=H.qs.find(q=>q.q==='Citez un Pokémon, différent des autres joueurs');if(old&&(H.dv||1)<2){old.q=DEF2.find(q=>q.cat==='Pokémon').q;old.cat='Pokémon'}
@@ -4293,7 +4330,7 @@ function host(){
   const t=p.filter(i=>kind(i)==='v'||kind(i)===w),z=t.length?t:p;return z[Math.random()*z.length|0]}; // d'abord les questions jamais posées
  const imgs={},imgOf=t=>{if(imgs[t]==null){imgs[t]='';const c=new AbortController();setTimeout(()=>c.abort(),8000);
   fetch('https://fr.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&origin=*&titles='+encodeURIComponent(t),{signal:c.signal,credentials:'omit'}).then(r=>r.json()).then(d=>{imgs[t]=d.query?.pages?.[0]?.thumbnail?.source||'';if(imgs[t]&&!['edit','lobby','pick'].includes(g().ph)){cast();draw()}}).catch(()=>{setTimeout(()=>delete imgs[t],5000)})}return imgs[t]};
- function pub(){const x=g(),ph=x.ph==='edit'?'lobby':x.ph,s={v:v=Math.max(Date.now(),v+1),ph,title:H.title,i:ph==='lobby'?-1:H.played.length-(ph==='pick'?0:1),n:total(),r:x.r,x:x.x||0,x2:!!x.x2,step:step(),an:fresh(),cr:ph==='lobby'||ph==='end'?null:crowned(),anti:H.anti,ch:Object.fromEntries(Object.values(H.pl).filter(p=>p.c||p.ban>0&&p.ban>=turn()).map(p=>[p.id,{c:p.c||0,r:p.cr,w:p.w,b:jailed(p)?p.ban-turn()+1:0}])),pl:ranked(),done:{},txt:[]};
+ function pub(){const x=g(),ph=x.ph==='edit'?'lobby':x.ph,s={v:v=Math.max(Date.now(),v+1),ph,title:H.title,i:ph==='lobby'?-1:H.played.length-(ph==='pick'?0:1),n:total(),r:x.r,x:x.x||0,x2:!!x.x2,step:step(),an:fresh(),cr:ph==='lobby'||ph==='end'?null:crowned(),anti:H.anti,mu:H.mu===1&&plays()?{v:vol(),x:skipM}:null,ch:Object.fromEntries(Object.values(H.pl).filter(p=>p.c||p.ban>0&&p.ban>=turn()).map(p=>[p.id,{c:p.c||0,r:p.cr,w:p.w,b:jailed(p)?p.ban-turn()+1:0}])),pl:ranked(),done:{},txt:[]};
   if(ph==='pick'){s.cats=x.offer;const w=who();s.who=w?.n||'';s.wid=w?.id}
   const q=cur();if(ph==='ready')s.cat=q.cat||'Divers';
   if(q&&!['lobby','pick','ready','board','end'].includes(ph)){s.q=q.q;s.k=q.k;s.cat=q.cat||'';if(ph!=='read'){s.o=q.o;s.dur=x.dur;s.left=Math.max(0,x.end-Date.now());for(const i in x.ans)s.done[i]=x.ans[i].m}
@@ -4318,14 +4355,14 @@ function host(){
   close(){g().ph='closed';g().end=Math.min(g().end,Date.now())},
   reveal(){g().ph='reveal';score();beep(880,.3)},board(){g().ph='board'},back(){g().ph='reveal'},
   next(){if(over()){g().ph='end';g().t=Date.now()}else if(H.mode==='theme'&&cats().length>1)offer();else A.go(H.mode==='order'?left()[0]:one(left()))},pass(){H.skip.push(H.played.pop());A.next()},again(){A.read(g().i)},
-  luck(){A.go(one(left().filter(i=>g().offer.includes(H.qs[i].cat||'Divers'))))},mute(){mute=!mute;store('qz-mute',mute)},peek(){peek=!peek},
+  luck(){A.go(one(left().filter(i=>g().offer.includes(H.qs[i].cat||'Divers'))))},mute(){mute=!mute;store('qz-mute',mute)},mz(){quiet=!quiet},mn(){if(H.mu===2)music.next();else skipM++},peek(){peek=!peek},
   quit(){H.g={ph:'lobby',i:-1}}
  };
  const btn=(a,t,c='',x='')=>`<button class="${c}" data-a="${a}" ${x}>${t}</button>`,bar=(h,m)=>`<div class="bar">${m&&menu?`<div class="sheet">${m}</div>`:''}<div>${m?`<button class="more" data-menu aria-expanded="${menu}" aria-label="Autres actions">${menu?'×':'<i></i><i></i><i></i>'}</button>`:''}${h}</div></div>`;
  function draw(force){
   const x=g(),ph=x.ph;if(ph==='edit'){if(force||key!=='edit'){key='edit';editor()}return}
   const pl=Object.values(H.pl),grace=ph==='closed'&&Date.now()<x.end+2700,off=!online()&&Date.now()-since>9000;
-  const k=JSON.stringify([ph,x.r,x.ans,x.ok,pl.map(p=>[p.id,p.n,Date.now()-p.at<15000,p.c,p.ban]),grace,peek,mute,online(),off,pv,x.offer,step(),menu,pun,['ready','read','q','reveal'].includes(ph)&&imgOf((ph==='reveal'?endPage:askPage)(cur()))]);
+  const k=JSON.stringify([ph,x.r,x.ans,x.ok,pl.map(p=>[p.id,p.n,Date.now()-p.at<15000,p.c,p.ban]),grace,peek,mute,quiet,online(),off,pv,x.offer,step(),menu,pun,['ready','read','q','reveal'].includes(ph)&&imgOf((ph==='reveal'?endPage:askPage)(cur()))]);
   if(k===key&&!force)return;key=k;const q=cur(),n=Object.keys(x.ans||{}).length,last=over(),can=pl.filter(p=>!jailed(p)).length;let h='',b='';
   const st=`<span class="dot ${online()?'on':''}"></span>${online()?`${pl.filter(p=>Date.now()-p.at<15000).length} en ligne`:'hors ligne'}`,s=pub(),hd=head(s,st);
   if(ph==='lobby'){h=`<div class="top"><span>${st}</span>${btn('edit','Réglages et questions')}</div>${off?'<p class="warn">Pas de connexion au jeu. Le site doit être en ligne (pas ouvert depuis un aperçu ou un fichier) et l’appareil connecté à internet.</p>':''}<div class="c" style="display:grid;gap:14px"><h1>${esc(H.title)}</h1>${qr(H.room)}<p>Scannez, ou entrez le code</p><p class="big code">${H.room}</p><div class="row" style="justify-content:center"><button data-share>Envoyer le lien</button><button data-tv>Copier le lien télé</button></div><p id="msg" role="status"></p></div>${village(pl,p=>({on:Date.now()-p.at<15000,x:`<br><button data-kick="${p.id}" aria-label="Retirer ${esc(p.n)}">Retirer</button>`}))||'<p class="c">Chaque joueur aura sa maison ici.</p>'}`;b=btn('fresh',`Commencer (${total()} questions)`,'go',total()?'':'disabled')}
@@ -4337,7 +4374,7 @@ function host(){
   else if(ph==='reveal'){const t=[...new Map(s.txt.map(t=>[norm(t.t),t])).entries()];h=hd+result(s)+gains(s)+`${t.length&&q.k!=='num'?`<details class="paper"><summary>Corriger les réponses écrites</summary><div>${t.map(([k,t])=>`<label class="judge"><input type="checkbox" data-ok="${esc(k)}" ${t.v??t.ok?'checked':''}><span>${esc(t.t)}${t.dup?' (en double)':''}</span><em>${t.dup?'Ne compte pas':(t.v??t.ok)?t.h?'Acceptée par vous':'Acceptée':t.h?'Refusée par vous':'Refusée'}</em></label>`).join('')}</div></details>`:''}`;b=(last?'':btn('board','Classement'))+btn('next',last?'Voir le podium':'Question suivante','go')}
   else if(ph==='board'){h=`${hd}<h1>Classement</h1>${rank(ranked(),0,s.cr)}`;b=btn('back','Retour')+btn('next',last?'Voir le podium':'Question suivante','go')}
   else{const st=step();h=podium(ranked(),st);b=btn('quit','Nouvelle partie','go',st<3?'disabled':'')}
-  const m=['lobby','end'].includes(ph)?'':`<button data-pun><i class="crd"></i> Punir un joueur</button>${ph==='pick'?'':!['ready','read'].includes(ph)?btn('again','Rejouer cette question'):btn('pass','Passer cette question')}${btn('mute',mute?'Remettre le son':'Couper le son')}<button data-stop>Arrêter la partie</button>`,m2=`<div class="pun">${[...pl].sort((a,b)=>a.n.localeCompare(b.n)).map(p=>`<div>${av(p.id,p.n,'m')}<span>${esc(p.n)}<small>${banned(p)?'carton rouge':p.c?`${p.c} carton${p.c>1?'s':''} jaune${p.c>1?'s':''}`:''}</small></span>${banned(p)?'':`<button data-y="${p.id}" aria-label="Carton jaune pour ${esc(p.n)}"><i class="crd"></i></button><button data-rd="${p.id}" aria-label="Carton rouge pour ${esc(p.n)}"><i class="crd red"></i></button>`}${p.c||banned(p)?`<button data-ok2="${p.id}">Gracier</button>`:''}</div>`).join('')}</div>`;
+  const m=['lobby','end'].includes(ph)?'':`<button data-pun><i class="crd"></i> Punir un joueur</button>${ph==='pick'?'':!['ready','read'].includes(ph)?btn('again','Rejouer cette question'):btn('pass','Passer cette question')}${H.mu&&!mute?btn('mz',quiet?'Remettre la musique':'Couper la musique')+(quiet?'':btn('mn','Musique suivante')):''}${btn('mute',mute?'Remettre le son':'Couper tous les sons')}<button data-stop>Arrêter la partie</button>`,m2=`<div class="pun">${[...pl].sort((a,b)=>a.n.localeCompare(b.n)).map(p=>`<div>${av(p.id,p.n,'m')}<span>${esc(p.n)}<small>${banned(p)?'carton rouge':p.c?`${p.c} carton${p.c>1?'s':''} jaune${p.c>1?'s':''}`:''}</small></span>${banned(p)?'':`<button data-y="${p.id}" aria-label="Carton jaune pour ${esc(p.n)}"><i class="crd"></i></button><button data-rd="${p.id}" aria-label="Carton rouge pour ${esc(p.n)}"><i class="crd red"></i></button>`}${p.c||banned(p)?`<button data-ok2="${p.id}">Gracier</button>`:''}</div>`).join('')}</div>`;
   app.innerHTML=h+bar(b,m&&pun?m2:m);lastS=-1;tick()}
  const themes=()=>[...new Set(H.qs.map(q=>q.cat||'Divers'))];
  const KIND=[['mc','Choisir parmi des réponses'],['txt','Écrire la réponse'],['num','Deviner un nombre'],['who','Voter pour un des joueurs'],['uniq','Réponse que les autres n’ont pas'],['mix','Choisir, ou écrire la sienne']];
@@ -4355,12 +4392,13 @@ function host(){
   const on=c=>!H.off.includes(c),tabs=[['g','Partie'],['t','Thèmes'],['q','Questions']];
   app.innerHTML=`<nav class="tabs">${tabs.map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav>${
   tab==='g'?`<h2>Combien de questions ?</h2>${seg('max',H.max,nums(H.max,[10,20,30,40]))}<h2>Combien de secondes ?</h2>${seg('sec',H.sec,nums(H.sec,[10,15,20,30]))}<p class="small">Le double quand il faut écrire.</p><h2>Écrire ou choisir ?</h2>${seg('wr',H.wr,[[80,'Écrire surtout'],[50,'Moitié-moitié'],[20,'Choisir surtout']])}<h2>Qui choisit le thème ?</h2>${seg('mode',H.mode,[['theme','Les joueurs'],['rand','Le hasard'],['order','La liste']])}
-   <label class="sw"><span>Plus de points si on répond vite</span><input type="checkbox" id="sp" ${H.speed?'checked':''}></label><label class="sw"><span>Piège à tricheurs<small>Trois sorties du quiz pendant une question : on en passe cinq.</small></span><input type="checkbox" id="an2" ${H.anti?'checked':''}></label>
+   <h2>Musique de fond</h2>${seg('mu',H.mu,[[0,'Aucune'],[1,'Sur la télé'],[2,'Sur ce téléphone']])}${H.mu?seg('mv',H.mv,[[25,'Douce'],[50,'Normale'],[100,'Forte']])+`<div class="paper"><p>${H.mu===1?'Huit chants de Noël en boîte à musique. Si la télé reste muette, appuyez une fois sur OK avec la télécommande.':music.n?`Vos ${music.n} musique${music.n>1?'s':''} passent en boucle. Elles restent sur ce téléphone.`:'Huit chants de Noël en boîte à musique, ou vos propres fichiers MP3.'}</p>${H.mu===2?`<div class="pick"><label class="b">${music.n?'Changer mes musiques':'Choisir mes musiques'}<input type="file" id="mf" accept="audio/*" multiple></label></div>${music.n?'<button data-mx>Revenir à la boîte à musique</button>':''}<p id="mm" class="small" role="status"></p>`:''}</div>`:''}<label class="sw"><span>Plus de points si on répond vite</span><input type="checkbox" id="sp" ${H.speed?'checked':''}></label><label class="sw"><span>Piège à tricheurs<small>Trois sorties du quiz pendant une question : on en passe cinq.</small></span><input type="checkbox" id="an2" ${H.anti?'checked':''}></label>
    <details class="paper"><summary>Nom du quiz et sauvegarde</summary><div><label class="f">Nom du quiz<input id="ti" value="${esc(H.title)}" maxlength="40"></label><p class="small">Pour sauvegarder ou changer d’appareil : copiez ce texte, puis collez-le ici sur l’autre appareil.</p><textarea id="io" rows="4" aria-label="Texte du quiz"></textarea><div class="row"><button data-exp>Copier mes questions</button><button data-imp>Utiliser ce texte</button></div><p id="msg" role="status"></p></div></details>`
   :tab==='t'?`<p>Touchez un thème pour l’enlever ou le remettre.</p><div class="row"><button class="grow" data-all="1">Tout mettre</button><button class="grow" data-all="0">Tout enlever</button></div><div class="doors many tg">${themes().map((c,j)=>`<button class="door ${cc(j)}" data-th="${esc(c)}" aria-pressed="${on(c)}">${ti(c)}<span>${esc(c)}</span></button>`).join('')}</div>`
   :`<div class="row">${MINE.map(c=>`<button class="mine o${c==='Amis'?1:0}" data-mine="${c}">${ti(c)}<span>Ajouter dans ${c}<small>${H.qs.filter(q=>q.cat===c).length} questions</small></span></button>`).join('')}</div><p class="small">Vos questions restent sur ce téléphone.</p><input id="fd" type="search" placeholder="Chercher une question" aria-label="Chercher une question" value="${esc(find)}"><select id="fi" aria-label="Thème affiché">${themes().map(c=>`<option ${c===filt?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="stack" id="ql">${list()}</div>`}${bar(btn('lobby','Inviter la famille','go'))}`}
  const clean=()=>{H.qs=H.qs.filter(q=>q.q.trim());ed=-1;H.qs.forEach(q=>{const good=q.o[q.c];const o=q.o.map(s=>(s||'').trim());q.o=o.filter(Boolean);q.c=good?.trim()?q.o.indexOf(good.trim()):-1;if(O(q.k)&&q.o.length<2)q.k='txt'})};
  const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);$('#msg').textContent=m}catch{$('#msg').textContent=t}};
+ app.addEventListener('change',e=>{if(e.target.id!=='mf')return;const l=[...e.target.files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(f.name));if(!l.length){$('#mm').textContent='Ces fichiers ne sont pas des musiques.';return}music.files(l);editor();shelf(m=>m.put(l,'l')).catch(()=>{$('#mm').textContent='Elles joueront ce soir, mais il faudra les choisir de nouveau si vous rechargez la page.'})});
  app.addEventListener('input',e=>{const t=e.target,i=t.closest('[data-i]')?.dataset.i;if(t.id==='ti')H.title=t.value;if(t.id==='sp')H.speed=t.checked;if(t.id==='an2')H.anti=t.checked;if(t.id==='fd'){find=t.value;$('#ql').innerHTML=list()}if(t.id==='fi'){filt=t.value;find='';editor()}
   if(i!=null){const q=H.qs[i];if(t.dataset.f){if(t.dataset.f==='q'){q.i??=INFO[q.q];q.p??=PAGE[q.q];q.e??=EX[q.q]}q[t.dataset.f]=t.value}if(t.dataset.opt!=null)q.o[+t.dataset.opt]=t.value;if(t.dataset.c!=null)q.c=+t.dataset.c}
   if(t.dataset.ok!=null){g().ok[t.dataset.ok]=t.checked;if(g().ph==='reveal'){score();upd()}}
@@ -4377,6 +4415,7 @@ function host(){
   else if('share'in d){const u=url(H.room);navigator.share?navigator.share({title:H.title,text:'Rejoins le quiz !',url:u}).catch(()=>{}):copy(u,'Lien copié.')}
   else if('tv'in d)copy(url(H.room,'tv-'),'Lien copié. Ouvrez-le sur l’appareil relié à la télé, écran couché. Ou allez sur le site et tapez le code, puis « Afficher sur la télé ».');
   else if(d.tab){tab=d.tab;editor();scrollTo(0,0)}
+  else if('mx' in d){music.files([]);shelf(m=>m.delete('l')).catch(()=>{});editor()}
   else if(d.set){H[d.set]=d.set==='mode'?d.v:+d.v;save();editor()}
   else if(d.th!=null){H.off=H.off.includes(d.th)?H.off.filter(c=>c!==d.th):[...H.off,d.th];save();b.setAttribute('aria-pressed',!H.off.includes(d.th))}
   else if(d.all){H.off=d.all==='1'?[]:themes();save();editor()}
@@ -4390,7 +4429,7 @@ function host(){
  });
  onPic=()=>{if(g().ph!=='edit')draw()};
  const tick=()=>{const x=g();if(x.ph==='q'){drawTime(x.end-Date.now(),x.dur,true);if(Date.now()>=x.end){A.close();upd()}}};
- let n=0,ls=0;setInterval(()=>{tick();announce(['edit','lobby'].includes(g().ph)?null:fresh());const st=step();if(st!==ls){ls=st;if(st){beep(st>2?880:440,st>2?.6:.25);cast()}}if(g().ph!=='edit')draw();if(dirty||++n%6===0){if(dirty)save();dirty=false;cast()}},250);
+ let n=0,ls=0;setInterval(()=>{tick();music.set(H.mu===2&&plays(),vol());announce(['edit','lobby'].includes(g().ph)?null:fresh());const st=step();if(st!==ls){ls=st;if(st){beep(st>2?880:440,st>2?.6:.25);cast()}}if(g().ph!=='edit')draw();if(dirty||++n%6===0){if(dirty)save();dirty=false;cast()}},250);
  draw(true)
 }
 // ================= ACCUEIL
